@@ -3,6 +3,7 @@ const { autoSlug } = require('./slug');
 
 const NAP_MS = 24 * 60 * 60 * 1000;
 const UJ_AUTO_NAPOK = 7; // ennyi napig számít újnak egy hirdetés
+const ARCSOKKENES_NAPOK = 30; // ennyi napig jelezzük, hogy csökkent az ár
 
 // az /api/autok ezeket a szűrőket fogadja el (mentett keresésben is csak ezek lehetnek)
 const SZURO_PARAMETEREK = [
@@ -237,6 +238,19 @@ const autoValasz = (auto, { admin = false, penzugy = false } = {}) => {
         }
     }
 
+    // az elmúlt 30 napban csökkent-e az ára (ilyenkor a régi ár áthúzva látszik)
+    adat.arCsokkent = false;
+    if (adat.korabbiAr && adat.arCsokkenesDatum && adat.korabbiAr > adat.vetel_ar) {
+        const eltelt = Date.now() - new Date(adat.arCsokkenesDatum).getTime();
+        if (eltelt < ARCSOKKENES_NAPOK * NAP_MS) {
+            adat.arCsokkent = true;
+        }
+    }
+    if (!adat.arCsokkent) {
+        delete adat.korabbiAr;
+        delete adat.arCsokkenesDatum;
+    }
+
     if (!admin) {
         adat.alvazszam = alvazszamMaszk(adat.alvazszam);
         // a képeknél a Cloudinary azonosító nem kell
@@ -258,6 +272,7 @@ const autoValasz = (auto, { admin = false, penzugy = false } = {}) => {
 module.exports = {
     SZURO_PARAMETEREK,
     UJ_AUTO_NAPOK,
+    ARCSOKKENES_NAPOK,
     szuroEpitese,
     rendezesEpitese,
     publikusFeltetelek,

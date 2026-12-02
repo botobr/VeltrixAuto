@@ -40,6 +40,15 @@ describe('Akadálymentesség – nyilvános oldalak', () => {
         };
         ellenoriz('/kosar', kosarral);
         ellenoriz('/penztar', kosarral);
+
+        // beváltott kuponnal
+        const kuponnal = {
+            onBeforeLoad: (win) => {
+                win.localStorage.setItem('veltrix-kosar', kosar);
+                win.localStorage.setItem('veltrix-kupon', JSON.stringify('TESZT10'));
+            },
+        };
+        ellenoriz('/kosar', kuponnal);
     });
 
     it('belépés, regisztráció, elfelejtett jelszó', () => {
@@ -87,6 +96,7 @@ describe('Akadálymentesség – fiók és admin', () => {
         ellenoriz('/admin?lap=erdeklodesek');
         ellenoriz('/admin?lap=telephelyek');
         ellenoriz('/admin?lap=felhasznalok');
+        ellenoriz('/admin?lap=kuponok');
     });
 
     it('admin: szerkesztő űrlapok', () => {

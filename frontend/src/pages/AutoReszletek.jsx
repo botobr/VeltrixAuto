@@ -267,6 +267,7 @@ const Reszletek = ({ auto, hasonlok, munkatars }) => {
                             {auto.kiemelt && <span className="auto-cimke auto-cimke-kiemelt"><Ikon nev="csillag" meret={12} kitoltes /> Kiemelt</span>}
                             {auto.statusz !== 'elerheto' && <span className={'auto-cimke auto-cimke-' + auto.statusz}>{STATUSZOK[auto.statusz]}</span>}
                             {auto.uj && auto.statusz === 'elerheto' && <span className="auto-cimke auto-cimke-uj">Új hirdetés</span>}
+                            {auto.arCsokkent && <span className="auto-cimke auto-cimke-arcsokkenes">Árcsökkenés</span>}
                         </div>
                     )}
                 />
@@ -277,6 +278,11 @@ const Reszletek = ({ auto, hasonlok, munkatars }) => {
                     <p className="reszletek-alcim">{alcim}</p>
 
                     <div className="reszletek-ar">
+                        {auto.arCsokkent && (
+                            <span className="reszletek-regi-ar">
+                                <s>{formatAr(auto.korabbiAr)}</s> Árcsökkenés: −{formatAr(auto.korabbiAr - auto.vetel_ar)}
+                            </span>
+                        )}
                         <strong>{formatAr(auto.vetel_ar)}</strong>
                         {!elkelt && auto.vetel_ar > 500000 && (
                             <a href="#finanszirozas">Havi {formatSzam(legkisebbHaviReszlet(auto.vetel_ar))} Ft-tól*</a>

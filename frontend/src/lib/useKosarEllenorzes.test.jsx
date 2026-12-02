@@ -34,7 +34,7 @@ describe('useKosarEllenorzes', () => {
 
         const [utvonal, opciok] = apiKeres.mock.calls[0];
         expect(utvonal).toBe('/kosar');
-        expect(opciok.body).toEqual({ tetelek: [{ id: 'a1', mennyiseg: 2 }], szallitasiMod: 'futar', fizetesiMod: 'utanvet' });
+        expect(opciok.body).toEqual({ tetelek: [{ id: 'a1', mennyiseg: 2 }], szallitasiMod: 'futar', fizetesiMod: 'utanvet', kuponKod: '' });
     });
 
     it('a már nem kapható termékeket kiveszi a kosárból', async () => {

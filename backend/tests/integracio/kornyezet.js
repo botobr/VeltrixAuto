@@ -56,6 +56,20 @@ fizetes.visszaterites = async () => {
 };
 fizetes.munkamenetAllapota = async () => 'lejart';
 
+// Az e-maileket nem küldjük el, csak eltesszük, hogy a tesztek ellenőrizhessék.
+// (Az app betöltése előtt kell lecserélni, mert a többi fájl betöltéskor veszi át a függvényt.)
+const email = require('../../utils/email');
+
+const levelek = [];
+email.emailKuldes = async ({ cimzett, targy, szoveg }) => {
+    let cimzettek = [cimzett];
+    if (Array.isArray(cimzett)) {
+        cimzettek = cimzett;
+    }
+    levelek.push({ cimzett: cimzettek, targy: targy, szoveg: szoveg });
+    return true;
+};
+
 const appLetrehozasa = require('../../app');
 const AlkatreszModel = require('../../models/Alkatresz');
 const FelhasznaloModel = require('../../models/Felhasznalo');
@@ -84,6 +98,8 @@ const inditas = async () => {
 };
 
 const leallitas = async () => {
+    // a háttérben még futó dolgok (pl. a bolt értesítése egy rendelésről) befejeződhessenek
+    await new Promise((resolve) => setTimeout(resolve, 300));
     if (server) {
         await new Promise((resolve) => server.close(resolve));
     }
@@ -96,6 +112,7 @@ const leallitas = async () => {
 // minden teszt előtt kiürítjük az adatbázist
 const uritas = async () => {
     toroltKepek.length = 0;
+    levelek.length = 0;
     for (const gyujtemeny of Object.values(mongoose.connection.collections)) {
         await gyujtemeny.deleteMany({});
     }
@@ -260,6 +277,7 @@ module.exports = {
     autoMentese,
     kep,
     toroltKepek,
+    levelek,
     alkatreszUrlap,
     alkatreszMentese,
     rendelesTorzs,

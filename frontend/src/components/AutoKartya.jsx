@@ -61,6 +61,7 @@ const AutoKartya = ({ auto, kesleltetes = 0, muveletek = true, link = true, labl
                         <span className={'auto-cimke auto-cimke-' + auto.statusz}>{STATUSZOK[auto.statusz]}</span>
                     )}
                     {auto.uj && auto.statusz === 'elerheto' && <span className="auto-cimke auto-cimke-uj">Új</span>}
+                    {auto.arCsokkent && <span className="auto-cimke auto-cimke-arcsokkenes">Árcsökkenés</span>}
                     {auto.evjarat && <span className="auto-cimke">{auto.evjarat}</span>}
                 </div>
                 {muveletek && auto._id && (
@@ -69,7 +70,10 @@ const AutoKartya = ({ auto, kesleltetes = 0, muveletek = true, link = true, labl
                         <OsszehasonlitasGomb auto={auto} />
                     </div>
                 )}
-                <p className="auto-ar"><span>{formatAr(auto.vetel_ar)}</span></p>
+                <p className="auto-ar">
+                    {auto.arCsokkent && <s className="auto-regi-ar">{formatAr(auto.korabbiAr)}</s>}
+                    <span>{formatAr(auto.vetel_ar)}</span>
+                </p>
             </div>
 
             <div className="auto-kartya-tartalom">

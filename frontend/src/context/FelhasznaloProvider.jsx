@@ -48,6 +48,12 @@ export const FelhasznaloProvider = ({ children }) => {
         return data;
     }, []);
 
+    // beállítások mentése (pl. árcsökkenés értesítés be/ki)
+    const beallitasMentese = useCallback(async (adatok) => {
+        const data = await apiKeres('/fiok/beallitasok', { method: 'PATCH', body: adatok }, 'A beállítás mentése nem sikerült.');
+        setFelhasznalo(data.felhasznalo);
+    }, []);
+
     const fiokTorlese = useCallback(async (jelszo) => {
         await apiKeres('/auth/profil', { method: 'DELETE', body: { jelszo: jelszo } }, 'A fiók törlése nem sikerült.');
         setFelhasznalo(null);
@@ -127,9 +133,10 @@ export const FelhasznaloProvider = ({ children }) => {
         kijelentkezes,
         regisztracio,
         profilMentese,
+        beallitasMentese,
         fiokTorlese,
         kedvencValtas,
-    }), [felhasznalo, betoltes, jog, bejelentkezes, kijelentkezes, regisztracio, profilMentese, fiokTorlese, kedvencValtas]);
+    }), [felhasznalo, betoltes, jog, bejelentkezes, kijelentkezes, regisztracio, profilMentese, beallitasMentese, fiokTorlese, kedvencValtas]);
 
     return <FelhasznaloContext.Provider value={value}>{children}</FelhasznaloContext.Provider>;
 };

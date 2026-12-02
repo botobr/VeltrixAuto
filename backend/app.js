@@ -14,6 +14,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const seoRoutes = require('./routes/seoRoutes');
 const alkatreszRoutes = require('./routes/alkatreszRoutes');
 const rendelesRoutes = require('./routes/rendelesRoutes');
+const kuponRoutes = require('./routes/kuponRoutes');
 
 const { fizetesWebhook } = rendelesRoutes;
 
@@ -100,6 +101,7 @@ const appLetrehozasa = ({ munkamenetTarolo } = {}) => {
     app.use('/api', telephelyRoutes);
     app.use('/api', alkatreszRoutes);
     app.use('/api', rendelesRoutes);
+    app.use('/api', kuponRoutes);
     app.use('/api', adminRoutes);
     // ha egyik útvonal sem illett rá
     app.use('/api', (req, res) => {

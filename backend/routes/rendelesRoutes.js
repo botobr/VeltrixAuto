@@ -11,6 +11,7 @@ const {
     boltErtesites, esemeny, fizetveJelolese, lemondas, lemondasSzovege, szamlaKeszitese, vevoErtesites,
 } = require('../utils/rendelesek');
 const korlatozo = require('../utils/rateLimit');
+const { kuponEllenorzese, kuponFelhasznalasa, kuponVisszaadasa } = require('../utils/kuponok');
 const { alkatreszSlug } = require('../utils/slug');
 const {
     FIZETESI_MODOK, RENDELES_STATUSZOK, SZALLITASI_MODOK, fizetesiModok, kosarTetelek, rendelesSzamitas,
@@ -105,6 +106,10 @@ const rendelesValasz = (rendeles, { belso = false } = {}) => {
         if (adat.szamla) {
             adat.szamla = { szam: adat.szamla.szam, sztornoSzam: adat.szamla.sztornoSzam };
         }
+        // a kupon visszaadása belső adat
+        if (adat.kupon) {
+            delete adat.kupon.visszaadva;
+        }
     }
 
     adat.statuszNev = RENDELES_STATUSZOK[adat.statusz];
@@ -164,8 +169,17 @@ router.post('/kosar', kosarLimit, async (req, res) => {
         }
     }
 
-    const { sorok, osszegek } = rendelesSzamitas({ tetelek, szallitasiMod, fizetesiMod });
+    // a kupon ellenőrzéséhez először kedvezmény nélkül számolunk
+    const alap = rendelesSzamitas({ tetelek, szallitasiMod, fizetesiMod });
+    const kuponEredmeny = await kuponEllenorzese(adatok.kuponKod, alap.osszegek.termekek);
+
+    const { sorok, osszegek } = rendelesSzamitas({ tetelek, szallitasiMod, fizetesiMod, kupon: kuponEredmeny.kupon });
     const telephelyek = await TelephelyModel.find().select('nev varos cim iranyitoszam').sort({ nev: 1 });
+
+    let kupon = null;
+    if (kuponEredmeny.kupon) {
+        kupon = { kod: kuponEredmeny.kupon.kod, leiras: kuponEredmeny.kupon.leiras, kedvezmeny: osszegek.kedvezmeny };
+    }
 
     const valaszSorok = [];
     let rendelheto = sorok.length > 0;
@@ -211,6 +225,8 @@ router.post('/kosar', kosarLimit, async (req, res) => {
         fizetesiModok: valaszthatoFizetes,
         telephelyek: telephelyek,
         rendelheto: rendelheto,
+        kupon: kupon,
+        kuponHiba: kuponEredmeny.hiba,
     });
 });
 
@@ -323,6 +339,13 @@ router.post('/rendelesek', rendelesLimit, async (req, res) => {
         hibak.push('A kosár üres.');
     }
 
+    // kupon (ha rossz, a rendelés nem megy át, hogy a vevő ne fizessen többet a vártnál)
+    const alap = rendelesSzamitas({ tetelek, szallitasiMod, fizetesiMod });
+    const kuponEredmeny = await kuponEllenorzese(adatok.kuponKod, alap.osszegek.termekek);
+    if (kuponEredmeny.hiba) {
+        hibak.push(kuponEredmeny.hiba);
+    }
+
     if (hibak.length > 0) {
         return res.status(400).json({ hiba: hibak[0], hibak: hibak });
     }
@@ -349,7 +372,17 @@ router.post('/rendelesek', rendelesLimit, async (req, res) => {
         lefoglalt.push(tetel);
     }
 
-    const { sorok, osszegek } = rendelesSzamitas({ tetelek, szallitasiMod, fizetesiMod });
+    // a kupon felhasználása (ha közben elfogyott, a készletet is visszaadjuk)
+    const kupon = kuponEredmeny.kupon;
+    if (kupon) {
+        const sikerult = await kuponFelhasznalasa(kupon);
+        if (!sikerult) {
+            await foglalasVisszavonasa(lefoglalt);
+            return res.status(409).json({ hiba: 'Ezt a kupont közben felhasználták. Frissítsd a kosarat.' });
+        }
+    }
+
+    const { sorok, osszegek } = rendelesSzamitas({ tetelek, szallitasiMod, fizetesiMod, kupon: kupon });
     // ezzel a kulccsal tudja a vevő bejelentkezés nélkül megnézni a rendelést
     const hozzaferesKulcs = crypto.randomBytes(24).toString('hex');
     const onlineFizetes = FIZETESI_MODOK[fizetesiMod].online;
@@ -393,12 +426,16 @@ router.post('/rendelesek', rendelesLimit, async (req, res) => {
             tetelek: rendelesTetelek,
             osszegek: osszegek,
             fizetes: { mod: fizetesiMod },
+            kupon: { kod: kupon ? kupon.kod : null },
             statusz: statusz,
             esemenyek: [{ statusz: statusz, idopont: new Date() }],
             vevoMegjegyzes: szoveg(adatok.megjegyzes, 1000),
         });
     } catch (error) {
         await foglalasVisszavonasa(lefoglalt);
+        if (kupon) {
+            await kuponVisszaadasa(kupon.kod);
+        }
         throw error;
     }
 
@@ -453,6 +490,46 @@ router.get('/rendelesek/:szam', async (req, res) => {
     }
     await rendeles.populate('szallitas.telephely', 'nev varos cim iranyitoszam telefon');
     return res.status(200).json({ rendeles: rendelesValasz(rendeles) });
+});
+
+// a számla (vagy a sztornó számla) PDF küldése a böngészőnek
+const szamlaKuldese = async (res, rendeles, sztorno) => {
+    let szamlaId = rendeles.szamla.id;
+    let szamlaSzam = rendeles.szamla.szam;
+    if (sztorno) {
+        szamlaId = rendeles.szamla.sztornoId;
+        szamlaSzam = rendeles.szamla.sztornoSzam;
+    }
+    if (!szamlazas.beallitva() || !szamlaId) {
+        return res.status(404).json({ hiba: 'Ehhez a rendeléshez nincs letölthető számla.' });
+    }
+
+    let pdf;
+    try {
+        pdf = await szamlazas.szamlaPdf(szamlaId);
+    } catch (error) {
+        if (error.keszul) {
+            return res.status(503).json({ hiba: error.message });
+        }
+        console.error('Számla letöltése sikertelen (' + rendeles.rendelesSzam + '): ' + error.message);
+        return res.status(502).json({ hiba: 'A számla most nem tölthető le, próbáld újra később.' });
+    }
+
+    // a fájlnévben csak betű, szám és kötőjel legyen
+    const fajlnev = 'szamla-' + String(szamlaSzam || rendeles.rendelesSzam).replace(/[^A-Za-z0-9-]+/g, '-') + '.pdf';
+    res.set('Content-Type', 'application/pdf');
+    res.set('Content-Disposition', 'attachment; filename="' + fajlnev + '"');
+    res.set('Cache-Control', 'private, no-store');
+    return res.status(200).send(pdf);
+};
+
+// számla letöltése a vevőnek (a rendelés kulcsával vagy bejelentkezve); ?sztorno=1 a sztornó számla
+router.get('/rendelesek/:szam/szamla', async (req, res) => {
+    const rendeles = await sajatRendeles(req);
+    if (!rendeles) {
+        return res.status(404).json({ hiba: 'A rendelés nem található.' });
+    }
+    return szamlaKuldese(res, rendeles, req.query.sztorno === '1');
 });
 
 // megszakított kártyás fizetés újraindítása
@@ -580,6 +657,18 @@ router.get('/admin/rendelesek', jogSzukseges('rendelesKezeles'), async (req, res
         kovetkezoStatuszok: KOVETKEZO_STATUSZOK,
         lapozas: { oldal: oldal, limit: limit, osszes: osszes, oldalak: Math.ceil(osszes / limit) },
     });
+});
+
+// számla letöltése az adminban
+router.get('/admin/rendelesek/:id/szamla', jogSzukseges('rendelesKezeles'), async (req, res) => {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        return res.status(404).json({ hiba: 'A rendelés nem található.' });
+    }
+    const rendeles = await RendelesModel.findById(req.params.id);
+    if (!rendeles) {
+        return res.status(404).json({ hiba: 'A rendelés nem található.' });
+    }
+    return szamlaKuldese(res, rendeles, req.query.sztorno === '1');
 });
 
 // rendelés módosítása: státusz, fizetés rögzítése, belső megjegyzés

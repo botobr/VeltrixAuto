@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Ikon from '../../components/Ikon';
-import { apiKeres } from '../../lib/api';
+import { API_URL, apiKeres } from '../../lib/api';
 import { formatDatumIdo, kepMeret } from '../../lib/auto';
 import { RENDELES_STATUSZOK, ft } from '../../lib/webshop';
 import '../Webshop.css';
@@ -49,13 +49,15 @@ const SzamlaSor = ({ rendeles, foglalt, onModositas }) => {
         return null;
     }
 
+    const letoltes = API_URL + '/admin/rendelesek/' + rendeles._id + '/szamla';
+
     if (szamla.szam) {
         return (
             <div>
                 <dt>Számla</dt>
                 <dd>
-                    {szamla.szam} ({formatDatumIdo(szamla.kiallitva)})
-                    {szamla.sztornoSzam && <> · sztornózva: {szamla.sztornoSzam}</>}
+                    {szamla.szam} ({formatDatumIdo(szamla.kiallitva)}) – <a href={letoltes} download>PDF</a>
+                    {szamla.sztornoSzam && <> · sztornózva: {szamla.sztornoSzam} – <a href={letoltes + '?sztorno=1'} download>PDF</a></>}
                     {szamla.hiba && <span className="admin-jel">{szamla.hiba}</span>}
                 </dd>
             </div>
@@ -97,7 +99,11 @@ const RendelesKartya = ({ rendeles: r, kovetkezo, onModositas, foglalt }) => {
         darab += tetel.mennyiseg;
     }
 
-    let osszegReszletek = 'Termékek ' + ft(r.osszegek.termekek) + ' · szállítás ' + ft(r.osszegek.szallitas);
+    let osszegReszletek = 'Termékek ' + ft(r.osszegek.termekek);
+    if (r.osszegek.kedvezmeny > 0) {
+        osszegReszletek += ' · kedvezmény (' + r.kupon.kod + ') −' + ft(r.osszegek.kedvezmeny);
+    }
+    osszegReszletek += ' · szállítás ' + ft(r.osszegek.szallitas);
     if (r.osszegek.kezelesiDij) {
         osszegReszletek += ' · kezelési díj ' + ft(r.osszegek.kezelesiDij);
     }

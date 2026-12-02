@@ -16,6 +16,11 @@
     margin-top: 24px;
 }
 
+.fiok-beallitas {
+    margin-bottom: 18px;
+    padding: 14px 18px;
+}
+
 .fiok-megjegyzes {
     color: var(--halvany);
     font-size: 0.88rem;

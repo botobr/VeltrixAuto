@@ -36,6 +36,11 @@ const MATRIX = [
     ['post', '/felhasznalok', {}, ['admin']],
     ['put', `/felhasznalok/${NEM_LETEZO}`, {}, ['admin']],
     ['delete', `/felhasznalok/${NEM_LETEZO}`, undefined, ['admin']],
+    ['get', `/admin/rendelesek/${NEM_LETEZO}/szamla`, undefined, ['ertekesito', 'admin']],
+    ['get', '/admin/kuponok', undefined, ['admin']],
+    ['post', '/admin/kuponok', {}, ['admin']],
+    ['patch', `/admin/kuponok/${NEM_LETEZO}`, { aktiv: false }, ['admin']],
+    ['delete', `/admin/kuponok/${NEM_LETEZO}`, undefined, ['admin']],
 ];
 
 test('jogosultsági mátrix: vendég, vásárló, értékesítő, admin', async () => {

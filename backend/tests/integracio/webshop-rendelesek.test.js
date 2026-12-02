@@ -44,7 +44,7 @@ test('kosár: a szerver számol (akciós ár, ingyenes szállítási határ, ut�
     assert.equal(szuroSor.hiba, 'Csak 1 db van készleten');
     assert.deepEqual(kosar.hianyzo, [String(rejtett._id)]);
     assert.equal(kosar.rendelheto, false);
-    assert.deepEqual(kosar.osszegek, { termekek: 175000, szallitas: 0, kezelesiDij: 590, vegosszeg: 175590 }, '100 000 Ft felett ingyenes a szállítás');
+    assert.deepEqual(kosar.osszegek, { termekek: 175000, kedvezmeny: 0, szallitas: 0, kezelesiDij: 590, vegosszeg: 175590 }, '100 000 Ft felett ingyenes a szállítás');
     const fizetesiKulcsok = kosar.fizetesiModok.map((mod) => mod.kulcs);
     assert.ok(!fizetesiKulcsok.includes('kartya'), 'Stripe nélkül nincs kártyás fizetés');
     const szallitasiKulcsok = kosar.szallitasiModok.map((mod) => mod.kulcs);
@@ -65,7 +65,7 @@ test('rendelés utánvéttel: készlet csökken, végösszeg a szerverről, viss
 
     const rendeles = await RendelesModel.findOne({ rendelesSzam: valasz.adat.rendelesSzam });
     assert.equal(rendeles.statusz, 'uj');
-    assert.deepEqual(rendeles.osszegek.toObject(), { termekek: 60000, szallitas: 2490, kezelesiDij: 590, vegosszeg: 63080 });
+    assert.deepEqual(rendeles.osszegek.toObject(), { termekek: 60000, kedvezmeny: 0, szallitas: 2490, kezelesiDij: 590, vegosszeg: 63080 });
 
     const rendelesSzam = valasz.adat.rendelesSzam;
     const kulcs = valasz.adat.kulcs;

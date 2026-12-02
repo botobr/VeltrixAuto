@@ -75,6 +75,10 @@ const autoSchema = new mongoose.Schema(
         // statisztika
         megtekintesek: { type: Number, default: 0 },
         telefonKattintasok: { type: Number, default: 0 },
+
+        // árcsökkenés: az előző (magasabb) ár és mikor csökkent
+        korabbiAr: { type: Number, default: null },
+        arCsokkenesDatum: { type: Date, default: null },
     },
     { timestamps: true },
 );

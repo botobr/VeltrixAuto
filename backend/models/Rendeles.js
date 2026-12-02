@@ -56,6 +56,8 @@ const rendelesSchema = new mongoose.Schema(
         tetelek: { type: [tetelSchema], required: true },
         osszegek: {
             termekek: { type: Number, required: true },
+            // a kuponnal kapott kedvezmény (a termékek árából)
+            kedvezmeny: { type: Number, default: 0 },
             szallitas: { type: Number, required: true },
             kezelesiDij: { type: Number, required: true },
             vegosszeg: { type: Number, required: true },
@@ -75,11 +77,18 @@ const rendelesSchema = new mongoose.Schema(
             },
         },
 
+        // a beváltott kupon (lemondáskor a felhasználást egyszer visszaadjuk)
+        kupon: {
+            kod: { type: String, default: null },
+            visszaadva: { type: Boolean, default: false },
+        },
+
         // a számla adatai (Billingo)
         szamla: {
             id: { type: String, default: null },
             szam: { type: String, default: null },
             kiallitva: { type: Date, default: null },
+            sztornoId: { type: String, default: null },
             sztornoSzam: { type: String, default: null },
             sztornozva: { type: Date, default: null },
             // ha nem sikerült kiállítani, itt az oka (az adminban újra lehet próbálni)

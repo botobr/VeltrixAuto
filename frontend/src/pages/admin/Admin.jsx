@@ -7,6 +7,7 @@ import AdminDashboard from './AdminDashboard';
 import AdminErdeklodesek from './AdminErdeklodesek';
 import AdminFelhasznalok from './AdminFelhasznalok';
 import AdminHirdetesek from './AdminHirdetesek';
+import AdminKuponok from './AdminKuponok';
 import AdminRendelesek from './AdminRendelesek';
 import AdminTelephelyek from './AdminTelephelyek';
 import './Admin.css';
@@ -17,6 +18,7 @@ const LAPOK = [
     { kulcs: 'hirdetesek', felirat: 'Hirdetések', ikon: 'auto', komponens: AdminHirdetesek, jog: 'kezelofelulet' },
     { kulcs: 'rendelesek', felirat: 'Rendelések', ikon: 'kosar', komponens: AdminRendelesek, jog: 'rendelesKezeles' },
     { kulcs: 'alkatreszek', felirat: 'Alkatrészek', ikon: 'csomag', komponens: AdminAlkatreszek, jog: 'alkatreszSzerkesztes' },
+    { kulcs: 'kuponok', felirat: 'Kuponok', ikon: 'cimke', komponens: AdminKuponok, jog: 'kuponKezeles' },
     { kulcs: 'erdeklodesek', felirat: 'Érdeklődések', ikon: 'level', komponens: AdminErdeklodesek, jog: 'erdeklodesKezeles' },
     { kulcs: 'telephelyek', felirat: 'Telephelyek', ikon: 'terkep', komponens: AdminTelephelyek, jog: 'telephelyKezeles' },
     { kulcs: 'felhasznalok', felirat: 'Felhasználók', ikon: 'felhasznalo', komponens: AdminFelhasznalok, jog: 'felhasznaloKezeles' },

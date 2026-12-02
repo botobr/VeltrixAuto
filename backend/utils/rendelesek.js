@@ -8,6 +8,7 @@ const FelhasznaloModel = require('../models/Felhasznalo');
 const { emailKuldes, oldalUrl } = require('./email');
 const fizetes = require('./fizetes');
 const szamlazas = require('./szamlazas');
+const { kuponVisszaadasa } = require('./kuponok');
 const { FIZETESI_MODOK, SZALLITASI_MODOK } = require('./webshop');
 
 const szamFormatum = new Intl.NumberFormat('hu-HU');
@@ -24,6 +25,9 @@ const tetelekSzoveg = (rendeles) => {
     const sorok = [];
     for (const tetel of rendeles.tetelek) {
         sorok.push('  ' + tetel.mennyiseg + ' × ' + tetel.nev + ' (' + tetel.cikkszam + ') – ' + ft(tetel.egysegar * tetel.mennyiseg));
+    }
+    if (rendeles.osszegek.kedvezmeny > 0) {
+        sorok.push('  Kedvezmény (' + rendeles.kupon.kod + '): -' + ft(rendeles.osszegek.kedvezmeny));
     }
     sorok.push('  Szállítás: ' + ft(rendeles.osszegek.szallitas));
     if (rendeles.osszegek.kezelesiDij) {
@@ -187,6 +191,7 @@ const szamlaSztornozasa = async (rendeles) => {
     try {
         const sztorno = await szamlazas.szamlaSztornozasa(rendeles.szamla.id, rendeles.vevo.email);
         rendeles.szamla.sztornozva = new Date();
+        rendeles.szamla.sztornoId = sztorno.id;
         rendeles.szamla.sztornoSzam = sztorno.szam;
         rendeles.szamla.hiba = null;
     } catch (error) {
@@ -214,7 +219,23 @@ const lemondas = async (rendeles, megjegyzes) => {
     esemeny(rendeles, 'lemondva', megjegyzes);
     await rendeles.save();
     await keszletVisszaadasa(rendeles);
+    await rendelesKuponVisszaadasa(rendeles);
     await szamlaSztornozasa(rendeles);
+};
+
+// a lemondott rendelés kuponja újra felhasználható (csak egyszer adjuk vissza)
+const rendelesKuponVisszaadasa = async (rendeles) => {
+    if (!rendeles.kupon || !rendeles.kupon.kod) {
+        return;
+    }
+    const jelolve = await RendelesModel.updateOne(
+        { _id: rendeles._id, 'kupon.visszaadva': false },
+        { $set: { 'kupon.visszaadva': true } },
+    );
+    if (jelolve.modifiedCount === 1) {
+        await kuponVisszaadasa(rendeles.kupon.kod);
+        rendeles.kupon.visszaadva = true;
+    }
 };
 
 // a vevőnek szóló szöveg lemondás után (a fizetéstől függ)

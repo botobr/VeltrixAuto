@@ -750,3 +750,50 @@
 .osszesito dd {
     white-space: nowrap;
 }
+
+/* ---------- Kupon ---------- */
+
+.osszesito-kedvezmeny dt,
+.osszesito-kedvezmeny dd {
+    color: var(--siker);
+}
+
+.kupon-urlap {
+    border-top: 1px solid var(--vonal);
+    display: grid;
+    gap: 8px;
+    padding-top: 14px;
+}
+
+.kupon-sor {
+    display: flex;
+    gap: 8px;
+}
+
+.kupon-sor .bemenet {
+    flex: 1;
+    min-width: 0;
+    text-transform: uppercase;
+}
+
+.kupon-bevaltva {
+    align-items: center;
+    border: 1px dashed var(--siker);
+    border-radius: var(--r-kicsi);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    justify-content: space-between;
+    padding: 10px 12px;
+}
+
+.kupon-bevaltva span {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.kupon-bevaltva small {
+    color: var(--halvany);
+}

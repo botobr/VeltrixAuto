@@ -49,6 +49,8 @@ const felhasznaloSchema = new mongoose.Schema(
             type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'auto' }],
             default: [],
         },
+        // kérjen-e e-mailt, ha egy kedvenc autójának csökken az ára
+        arErtesites: { type: Boolean, default: true },
         mentettKeresesek: {
             type: [mentettKeresesSchema],
             default: [],

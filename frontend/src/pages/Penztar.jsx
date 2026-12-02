@@ -47,7 +47,7 @@ const ures = { iranyitoszam: '', varos: '', cim: '' };
 // a pénztár oldal (rendelés leadása)
 const Penztar = () => {
     const { felhasznalo } = useFelhasznalo();
-    const { tetelek, urites } = useKosar();
+    const { tetelek, urites, kuponKod } = useKosar();
     const navigate = useNavigate();
     // ha be van jelentkezve, kitöltjük a nevét és e-mail címét
     const [vevo, setVevo] = useState(() => {
@@ -127,6 +127,7 @@ const Penztar = () => {
             megjegyzes: megjegyzes,
             aszf: aszf,
             szamlazasiCim: szamlazas,
+            kuponKod: kuponKod,
         };
         if (szallitasiMod === 'szemelyes') {
             torzs.telephely = telephely;
@@ -253,7 +254,10 @@ const Penztar = () => {
                             <li key={t.id}><span>{t.mennyiseg} × {t.nev}</span><strong>{ft(t.sorosszeg)}</strong></li>
                         ))}
                     </ul>
-                    <Osszesito osszegek={adat.osszegek} szallitasKivalasztva={Boolean(szallitasiMod)} />
+                    <Osszesito osszegek={adat.osszegek} kuponKod={adat.kupon ? adat.kupon.kod : null} szallitasKivalasztva={Boolean(szallitasiMod)} />
+                    {kuponKod && adat.kuponHiba && (
+                        <p className="uzenet uzenet-hiba" role="alert">{adat.kuponHiba} <Link to="/kosar">Vissza a kosárhoz</Link></p>
+                    )}
                     <label className="jelolo">
                         <input type="checkbox" checked={aszf} onChange={(e) => setAszf(e.target.checked)} required />
                         <span>Elfogadom az <Link to="/aszf" target="_blank">ÁSZF-et</Link> és az <Link to="/adatkezeles" target="_blank">adatkezelési tájékoztatót</Link>.</span>

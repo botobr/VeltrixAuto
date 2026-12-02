@@ -129,6 +129,21 @@
     text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
 }
 
+/* árcsökkenésnél a régi ár áthúzva az új fölött */
+.auto-regi-ar {
+    color: #fff;
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.85;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.auto-cimke-arcsokkenes {
+    background: var(--siker) !important;
+    border-color: transparent !important;
+    color: var(--hatter) !important;
+}
+
 .auto-kartya-tartalom {
     display: flex;
     flex: 1;

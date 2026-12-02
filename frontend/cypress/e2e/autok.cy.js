@@ -27,6 +27,20 @@ describe('Autókínálat', () => {
         cy.get('.alkatresz-kartya').should('contain', 'V3 állítható menetes futómű').and('not.contain', 'chiptuning');
     });
 
+    it('árcsökkenés: a kártyán és az adatlapon is látszik a régi ár', function () {
+        cy.visit('/autok');
+        cy.contains('.auto-kartya', 'Golf').within(() => {
+            cy.contains('.auto-cimke', 'Árcsökkenés').should('be.visible');
+            cy.get('.auto-regi-ar').szoveg('6 990 000 Ft');
+        });
+        // a BMW ára nem változott
+        cy.contains('.auto-kartya', 'BMW').find('.auto-cimke-arcsokkenes').should('not.exist');
+
+        cy.visit(`/autok/${this.adatok.autok.golf}`);
+        cy.get('.reszletek-regi-ar').szoveg('6 990 000 Ft', '500 000 Ft');
+        cy.get('.reszletek-ar strong').szoveg('6 490 000 Ft');
+    });
+
     it('érdeklődés küldése az adatlapról', function () {
         cy.visit(`/autok/${this.adatok.autok.golf}`);
         cy.get('#erdeklodes').scrollIntoView();
@@ -52,5 +66,11 @@ describe('Autókínálat', () => {
 
         cy.visit('/fiok');
         cy.get('.auto-kartya').should('have.length', 1).and('contain', 'Golf');
+
+        // az árcsökkenés értesítő alapból be van kapcsolva, és kikapcsolható
+        cy.contains('label', 'ára csökken').find('input').should('be.checked').uncheck({ force: true });
+        cy.contains('label', 'ára csökken').find('input').should('not.be.checked').and('not.be.disabled');
+        cy.reload();
+        cy.contains('label', 'ára csökken').find('input').should('not.be.checked');
     });
 });

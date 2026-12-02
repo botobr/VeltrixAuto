@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Ikon from '../components/Ikon';
 import { useKosar } from '../context/kosar';
@@ -7,8 +8,8 @@ import { useSeo } from '../lib/useSeo';
 import { alkatreszUrl, ft } from '../lib/webshop';
 import './Webshop.css';
 
-// a rendelés összegei (a kosárban és a pénztárban is ezt használjuk)
-export const Osszesito = ({ osszegek, szallitasKivalasztva = false, children }) => {
+// a rendelés összegei (a kosárban, a pénztárban és a visszaigazoláson is ezt használjuk)
+export const Osszesito = ({ osszegek, kuponKod = null, szallitasKivalasztva = false, children }) => {
     let szallitas = 'a pénztárban';
     if (szallitasKivalasztva) {
         if (osszegek.szallitas) {
@@ -21,6 +22,12 @@ export const Osszesito = ({ osszegek, szallitasKivalasztva = false, children }) 
     return (
         <dl className="osszesito">
             <div><dt>Termékek</dt><dd>{ft(osszegek.termekek)}</dd></div>
+            {osszegek.kedvezmeny > 0 && (
+                <div className="osszesito-kedvezmeny">
+                    <dt>Kedvezmény{kuponKod && <> ({kuponKod})</>}</dt>
+                    <dd>−{ft(osszegek.kedvezmeny)}</dd>
+                </div>
+            )}
             <div>
                 <dt>Szállítás</dt>
                 <dd>{szallitas}</dd>
@@ -29,6 +36,49 @@ export const Osszesito = ({ osszegek, szallitasKivalasztva = false, children }) 
             <div className="osszesito-vegosszeg"><dt>Fizetendő</dt><dd>{ft(osszegek.vegosszeg)}</dd></div>
             {children}
         </dl>
+    );
+};
+
+// Kuponkód beváltása. A kódot a kosárban tároljuk, a szerver ellenőrzi és számolja a kedvezményt.
+const KuponMezo = ({ kupon, kuponHiba }) => {
+    const { kuponKod, setKuponKod } = useKosar();
+    const [beirt, setBeirt] = useState('');
+
+    const bevaltas = (event) => {
+        event.preventDefault();
+        setKuponKod(beirt.trim().toUpperCase());
+    };
+
+    const torles = () => {
+        setKuponKod('');
+        setBeirt('');
+    };
+
+    // beváltott kupon
+    if (kupon) {
+        return (
+            <div className="kupon-bevaltva" role="status">
+                <span><Ikon nev="pipa" meret={15} /> Kupon: <strong>{kupon.kod}</strong>{kupon.leiras && <small> – {kupon.leiras}</small>}</span>
+                <button className="szoveg-gomb" type="button" onClick={torles}>Eltávolítás</button>
+            </div>
+        );
+    }
+
+    return (
+        <form className="kupon-urlap" onSubmit={bevaltas}>
+            <label className="mezo">
+                <span>Kuponkód</span>
+                <span className="kupon-sor">
+                    <input className="bemenet" maxLength={30} autoComplete="off" value={beirt} onChange={(e) => setBeirt(e.target.value)} placeholder="pl. TAVASZ10" />
+                    <button className="gomb gomb-uveg gomb-kicsi" type="submit" disabled={!beirt.trim()}>Beváltás</button>
+                </span>
+            </label>
+            {kuponKod && kuponHiba && (
+                <p className="uzenet uzenet-hiba" role="alert">
+                    {kuponHiba} <button className="szoveg-gomb" type="button" onClick={torles}>Törlés</button>
+                </p>
+            )}
+        </form>
     );
 };
 
@@ -107,7 +157,8 @@ const Kosar = () => {
 
                 <aside className="uveg webshop-oldalsav">
                     <h2>Összesítés</h2>
-                    <Osszesito osszegek={adat.osszegek} />
+                    <Osszesito osszegek={adat.osszegek} kuponKod={adat.kupon ? adat.kupon.kod : null} />
+                    <KuponMezo kupon={adat.kupon} kuponHiba={adat.kuponHiba} />
                     {hianyzikIngyeneshez > 0 && (
                         <p className="ingyenes-szallitas">Még <strong>{ft(hianyzikIngyeneshez)}</strong> és ingyenes a házhozszállítás!</p>
                     )}

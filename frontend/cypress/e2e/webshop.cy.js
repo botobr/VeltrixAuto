@@ -115,6 +115,47 @@ describe('Webshop – kosár és rendelés', () => {
         });
     });
 
+    it('kuponkód: rossz kódnál hiba, a jó kód kedvezményt ad, és a rendelésbe is bekerül', () => {
+        cy.visit('/alkatreszek');
+        kosarba('Sport levegőszűrő betét');
+        cy.visit('/kosar');
+
+        cy.mezo('Kuponkód').type('ROSSZKOD');
+        cy.contains('button', 'Beváltás').click();
+        cy.contains('[role=alert]', 'nem létezik').should('be.visible');
+        cy.contains('[role=alert] button', 'Törlés').click();
+
+        // kisbetűvel is jó
+        cy.mezo('Kuponkód').type('teszt10');
+        cy.contains('button', 'Beváltás').click();
+        cy.get('.kupon-bevaltva').should('contain', 'TESZT10').and('contain', 'Teszt kupon');
+        // 32 900 Ft 10%-a: 3290 Ft
+        cy.get('.osszesito-kedvezmeny').szoveg('Kedvezmény (TESZT10)', '3290 Ft');
+
+        cy.contains('a', 'Tovább a pénztárhoz').click();
+        elerhetosegKitoltese();
+        futarCim();
+        cy.contains('.valasztas', 'Utánvét').click();
+        // 32 900 - 3290 + 2490 + 590 = 32 690 Ft
+        cy.get('.webshop-oldalsav .osszesito').szoveg('3290 Ft', '32 690 Ft');
+        cy.contains('label', 'Elfogadom az').find('input').check();
+        cy.contains('button', 'Megrendelem – fizetési kötelezettséggel').click();
+
+        cy.contains('h1', 'Köszönjük a').should('be.visible');
+        cy.get('.osszesito-kedvezmeny').szoveg('Kedvezmény (TESZT10)', '3290 Ft');
+        cy.levelek().then((levelek) => {
+            const visszaigazolas = levelek.find((level) => level.targy.startsWith('Köszönjük a rendelésed'));
+            expect(visszaigazolas.szoveg).to.include('Kedvezmény (TESZT10)');
+        });
+
+        // a rendelés után a kupon is kikerül a kosárból
+        cy.visit('/alkatreszek');
+        kosarba('Sport levegőszűrő betét');
+        cy.visit('/kosar');
+        cy.get('.kupon-bevaltva').should('not.exist');
+        cy.get('.osszesito-kedvezmeny').should('not.exist');
+    });
+
     it('személyes átvétel előre utalással: telephely-választó, utalási adatok a visszaigazolásban', () => {
         cy.visit('/alkatreszek');
         kosarba('V3 állítható menetes futómű');

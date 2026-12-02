@@ -20,6 +20,8 @@ const JOGOK = {
     felhasznaloKezeles: ['admin'],
     // pénzügyi adatok (bevétel, eladási ár)
     penzugy: ['admin'],
+    // kuponkódok (kedvezmény = kevesebb bevétel, ezért csak az admin)
+    kuponKezeles: ['admin'],
 };
 
 // megnézi, hogy a szerepkörnek van-e ilyen joga

@@ -83,6 +83,7 @@ const AutoModel = require('../../models/Auto');
 const RendelesModel = require('../../models/Rendeles');
 const TelephelyModel = require('../../models/Telephely');
 const FelhasznaloModel = require('../../models/Felhasznalo');
+const KuponModel = require('../../models/Kupon');
 
 // ---------- Mintaadatok ----------
 
@@ -143,7 +144,8 @@ const adatfeltoltes = async () => {
 
     const autok = {
         bmw: await AutoModel.create(auto({ marka: 'BMW', modell: 'E46 318CI', evjarat: 2001, vetel_ar: 2490000, kiemelt: true, telephely: telephely._id, kepek: kepek('BMW', '#2f6fd6') })),
-        golf: await AutoModel.create(auto({ marka: 'Volkswagen', modell: 'Golf', evjarat: 2016, vetel_ar: 6490000, kivitel: 'Ferdehátú', kmora_allas: 98000, telephely: telephely._id, kepek: kepek('Golf', '#d8d8d8') })),
+        // a Golf ára nemrég csökkent 6 990 000 Ft-ról
+        golf: await AutoModel.create(auto({ marka: 'Volkswagen', modell: 'Golf', evjarat: 2016, vetel_ar: 6490000, korabbiAr: 6990000, arCsokkenesDatum: new Date(), kivitel: 'Ferdehátú', kmora_allas: 98000, telephely: telephely._id, kepek: kepek('Golf', '#d8d8d8') })),
         astra: await AutoModel.create(auto({ marka: 'Opel', modell: 'Astra H OPC', evjarat: 2010, vetel_ar: 3990000, statusz: 'foglalt', kepek: kepek('Opel', '#e0b030') })),
         audi: await AutoModel.create(auto({ marka: 'Audi', modell: 'S3', evjarat: 2001, vetel_ar: 2990000, statusz: 'elkelt', eladasi_ar: 2850000, kepek: kepek('Audi', '#aa2222') })),
     };
@@ -174,6 +176,9 @@ const adatfeltoltes = async () => {
             kompatibilitas: [{ marka: 'BMW', modell: 'F30', evjaratTol: 2012, evjaratIg: 2019 }],
         }),
     };
+
+    // egy kupon a webshop tesztekhez
+    await KuponModel.create({ kod: 'TESZT10', leiras: 'Teszt kupon', tipus: 'szazalek', ertek: 10 });
 
     return {
         jelszo: JELSZO,

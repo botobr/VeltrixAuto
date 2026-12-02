@@ -81,8 +81,27 @@ const fizetesInditasa = async (rendeles, hozzaferesKulcs) => {
         sorok.push(stripeTetel('Kezelési díj', rendeles.osszegek.kezelesiDij));
     }
 
+    // A kuponos kedvezményt Stripe kuponként adjuk meg (a fizetőoldalon is látszik).
+    // Egyszer használható, csak ehhez a fizetéshez készül.
+    const kedvezmenyek = [];
+    if (rendeles.osszegek.kedvezmeny > 0) {
+        let nev = 'Kedvezmény';
+        if (rendeles.kupon && rendeles.kupon.kod) {
+            nev = 'Kupon: ' + rendeles.kupon.kod;
+        }
+        const stripeKupon = await stripe().coupons.create({
+            amount_off: fillerben(rendeles.osszegek.kedvezmeny),
+            currency: 'huf',
+            duration: 'once',
+            max_redemptions: 1,
+            name: nev.slice(0, 40),
+        });
+        kedvezmenyek.push({ coupon: stripeKupon.id });
+    }
+
     const munkamenet = await stripe().checkout.sessions.create({
         mode: 'payment',
+        discounts: kedvezmenyek,
         customer_email: rendeles.vevo.email,
         client_reference_id: String(rendeles._id),
         metadata: { rendelesId: String(rendeles._id), rendelesSzam: rendeles.rendelesSzam },

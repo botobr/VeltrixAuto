@@ -69,6 +69,35 @@ const Rendelesek = () => {
     );
 };
 
+// kapcsoló: kérjen-e e-mailt, ha egy kedvenc autó ára csökken
+const ArErtesitesKapcsolo = () => {
+    const { felhasznalo, beallitasMentese } = useFelhasznalo();
+    const [hiba, setHiba] = useState('');
+    const [mentes, setMentes] = useState(false);
+
+    const valtas = async (event) => {
+        setHiba('');
+        setMentes(true);
+        try {
+            await beallitasMentese({ arErtesites: event.target.checked });
+        } catch (error) {
+            setHiba(error.message);
+        }
+        setMentes(false);
+    };
+
+    return (
+        <div className="fiok-beallitas uveg">
+            <label className="kapcsolo-sor">
+                <input type="checkbox" checked={felhasznalo.arErtesites !== false} disabled={mentes} onChange={valtas} />
+                <span className="kapcsolo" aria-hidden="true" />
+                <span>E-mail értesítés, ha egy kedvenc autóm ára csökken</span>
+            </label>
+            {hiba && <p className="uzenet uzenet-hiba" role="alert">{hiba}</p>}
+        </div>
+    );
+};
+
 // a kedvenc autók
 const Kedvencek = () => {
     const { felhasznalo } = useFelhasznalo();
@@ -96,16 +125,20 @@ const Kedvencek = () => {
     const lathato = autok.filter((auto) => kedvencIdk.includes(auto._id));
     if (lathato.length === 0) {
         return (
-            <div className="allapot-doboz uveg">
-                <span className="allapot-ikon" aria-hidden="true"><Ikon nev="sziv" meret={22} /></span>
-                <h3>Még nincs kedvenc autód</h3>
-                <p>A kártyákon és az adatlapon a szív ikonnal menthetsz el autókat, hogy később könnyen megtaláld őket.</p>
-                <Link className="gomb gomb-fo" to="/autok">Kínálat böngészése</Link>
-            </div>
+            <>
+                <ArErtesitesKapcsolo />
+                <div className="allapot-doboz uveg">
+                    <span className="allapot-ikon" aria-hidden="true"><Ikon nev="sziv" meret={22} /></span>
+                    <h3>Még nincs kedvenc autód</h3>
+                    <p>A kártyákon és az adatlapon a szív ikonnal menthetsz el autókat, hogy később könnyen megtaláld őket.</p>
+                    <Link className="gomb gomb-fo" to="/autok">Kínálat böngészése</Link>
+                </div>
+            </>
         );
     }
     return (
         <>
+            <ArErtesitesKapcsolo />
             {kedvencIdk.length > lathato.length && <p className="fiok-megjegyzes">Néhány kedvenced már nem elérhető (elkelt vagy lejárt a hirdetés).</p>}
             <div className="autok-racs">
                 {lathato.map((auto, i) => <AutoKartya key={auto._id} auto={auto} kesleltetes={i} />)}

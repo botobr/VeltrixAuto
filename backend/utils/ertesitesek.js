@@ -62,4 +62,39 @@ const ujAutoErtesites = async (auto) => {
     }
 };
 
-module.exports = { ujAutoErtesites };
+// Ha egy autó ára csökken, e-mailt küldünk azoknak, akiknek a kedvencei között van
+// (és nem kapcsolták ki az árcsökkenés-értesítést).
+const arCsokkenesErtesites = async (auto, regiAr) => {
+    try {
+        const felhasznalok = await FelhasznaloModel.find({
+            kedvencek: auto._id,
+            arErtesites: { $ne: false },
+            emailHitelesitve: { $ne: false },
+        }).select('nev email');
+
+        const megtakaritas = regiAr - auto.vetel_ar;
+        for (const felhasznalo of felhasznalok) {
+            const sorok = [
+                'Kedves ' + felhasznalo.nev + '!',
+                '',
+                'Csökkent egy kedvenc autód ára:',
+                '',
+                auto.marka + ' ' + auto.modell + ' (' + auto.evjarat + ')',
+                'Korábbi ár: ' + arFormatum.format(regiAr) + ' Ft',
+                'Új ár: ' + arFormatum.format(auto.vetel_ar) + ' Ft (' + arFormatum.format(megtakaritas) + ' Ft-tal olcsóbb)',
+                oldalUrl() + '/autok/' + autoSlug(auto),
+                '',
+                'Az árcsökkenés-értesítést a Fiókom › Kedvencek oldalon kapcsolhatod ki.',
+            ];
+            await emailKuldes({
+                cimzett: felhasznalo.email,
+                targy: 'Árcsökkenés: ' + auto.marka + ' ' + auto.modell,
+                szoveg: sorok.join('\n'),
+            });
+        }
+    } catch (error) {
+        console.error('Árcsökkenés értesítés sikertelen: ' + error.message);
+    }
+};
+
+module.exports = { ujAutoErtesites, arCsokkenesErtesites };

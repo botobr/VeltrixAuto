@@ -59,6 +59,31 @@ describe('Admin', () => {
         cy.contains('.alkatresz-kartya', 'chiptuning').find('.kosarba-gomb').should('not.be.disabled');
     });
 
+    it('kuponok: új kupon létrehozása és kikapcsolása', () => {
+        cy.bejelentkezes('admin');
+        cy.visit('/admin?lap=kuponok');
+        cy.contains('tr', 'TESZT10').should('contain', '10%');
+
+        cy.contains('button', 'Új kupon').click();
+        cy.mezo('Kód').type('NYAR5000');
+        cy.mezo('Kedvezmény típusa').select('osszeg');
+        cy.mezo('Kedvezmény (Ft)').type('5000');
+        cy.mezo('Minimális rendelés').type('20000');
+        cy.contains('button', 'Létrehozás').click();
+        cy.contains('tr', 'NYAR5000').szoveg('5000 Ft', '20 000 Ft');
+
+        // ugyanazzal a kóddal nem lehet még egyet
+        cy.contains('button', 'Új kupon').click();
+        cy.mezo('Kód').type('teszt10');
+        cy.mezo('Kedvezmény (%)').type('5');
+        cy.contains('button', 'Létrehozás').click();
+        cy.contains('[role=alert]', 'már van').should('be.visible');
+        cy.contains('button', 'Mégse').click();
+
+        cy.contains('tr', 'TESZT10').find('[aria-label="TESZT10 aktív"]').uncheck({ force: true });
+        cy.contains('tr', 'TESZT10').should('have.class', 'sor-rejtett');
+    });
+
     it('új termék felvétele: kép nélkül nem menthető', () => {
         cy.bejelentkezes('admin');
         cy.visit('/admin/alkatreszek/uj');

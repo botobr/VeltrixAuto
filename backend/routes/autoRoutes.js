@@ -6,10 +6,10 @@ const FelhasznaloModel = require('../models/Felhasznalo');
 const { jogSzukseges, munkamenetJoga } = require('../middlewares/authMiddleware');
 const { kepFeltoltese, kepekTorlese } = require('../utils/cloudinary');
 const { autoAdatokEllenorzese, allapotEllenorzese } = require('../utils/autoMezok');
-const { autoValasz, publikusFeltetelek, rendezesEpitese, szuroEpitese } = require('../utils/autoSzuro');
+const { ARCSOKKENES_NAPOK, autoValasz, publikusFeltetelek, rendezesEpitese, szuroEpitese } = require('../utils/autoSzuro');
 const { idSlugbol } = require('../utils/slug');
 const { hasznaltKepek, masholHasznalt } = require('../utils/kepek');
-const { ujAutoErtesites } = require('../utils/ertesitesek');
+const { arCsokkenesErtesites, ujAutoErtesites } = require('../utils/ertesitesek');
 const korlatozo = require('../utils/rateLimit');
 
 const router = express.Router();
@@ -319,8 +319,32 @@ router.put('/autok/:id', jogSzukseges('hirdetesSzerkesztes'), async (req, res) =
     }
 
     const regiKepek = autoKepei(auto);
+    const regiAr = auto.vetel_ar;
     auto.set(adatok);
+
+    // Árcsökkenés: megjegyezzük a régi árat (ha 30 napon belül többször csökken, a legelső marad meg).
+    // Ha az ár nő, már nem számít árcsökkenésnek.
+    const arCsokkent = auto.vetel_ar < regiAr;
+    if (arCsokkent) {
+        let marCsokkentett = false;
+        if (auto.korabbiAr && auto.arCsokkenesDatum) {
+            marCsokkentett = Date.now() - auto.arCsokkenesDatum.getTime() < ARCSOKKENES_NAPOK * 24 * 60 * 60 * 1000;
+        }
+        if (!marCsokkentett || auto.korabbiAr < regiAr) {
+            auto.korabbiAr = regiAr;
+        }
+        auto.arCsokkenesDatum = new Date();
+    } else if (auto.vetel_ar > regiAr) {
+        auto.korabbiAr = null;
+        auto.arCsokkenesDatum = null;
+    }
+
     const mentettAuto = await auto.save();
+
+    // akik kedvencnek jelölték, kapnak egy e-mailt (nem várjuk meg)
+    if (arCsokkent && mentettAuto.lathato && mentettAuto.statusz !== 'elkelt') {
+        arCsokkenesErtesites(mentettAuto, regiAr);
+    }
 
     // azokat a képeket, amiket kivettek a hirdetésből, töröljük a Cloudinary-ról
     const megmaradtKepek = autoKepei(mentettAuto);

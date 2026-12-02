@@ -1,4 +1,5 @@
 const { mezoErteke, kepekErvenyesitese } = require('./autoMezok');
+const { kedvezmenySzamitas } = require('./kuponok');
 
 // A webshop beállításai és számolásai: kategóriák, szállítás, fizetés,
 // a termék adatainak ellenőrzése és a rendelés végösszege.
@@ -252,7 +253,8 @@ const fizetesiModok = (szallitasiMod, { kartyaElerheto }) => {
 
 // A rendelés összegeinek kiszámítása.
 // tetelek: [{ alkatresz (az adatbázisból), mennyiseg }]
-const rendelesSzamitas = ({ tetelek, szallitasiMod, fizetesiMod }) => {
+// kupon: a beváltott kupon (vagy null) – a kedvezmény a termékek árából jön le
+const rendelesSzamitas = ({ tetelek, szallitasiMod, fizetesiMod, kupon = null }) => {
     const sorok = [];
     let termekek = 0;
     for (const tetel of tetelek) {
@@ -262,12 +264,14 @@ const rendelesSzamitas = ({ tetelek, szallitasiMod, fizetesiMod }) => {
         termekek = termekek + sorosszeg;
     }
 
-    // szállítási díj: egy összeg felett ingyenes
+    const kedvezmeny = kedvezmenySzamitas(kupon, termekek);
+
+    // szállítási díj: egy összeg felett ingyenes (a kedvezmény levonása után számolva)
     const szallitas = SZALLITASI_MODOK[szallitasiMod];
     let szallitasiDij = 0;
     if (szallitas) {
         szallitasiDij = szallitas.dij;
-        if (szallitas.ingyenesHatar !== null && termekek >= szallitas.ingyenesHatar) {
+        if (szallitas.ingyenesHatar !== null && termekek - kedvezmeny >= szallitas.ingyenesHatar) {
             szallitasiDij = 0;
         }
     }
@@ -282,9 +286,10 @@ const rendelesSzamitas = ({ tetelek, szallitasiMod, fizetesiMod }) => {
         sorok: sorok,
         osszegek: {
             termekek: termekek,
+            kedvezmeny: kedvezmeny,
             szallitas: szallitasiDij,
             kezelesiDij: kezelesiDij,
-            vegosszeg: termekek + szallitasiDij + kezelesiDij,
+            vegosszeg: termekek - kedvezmeny + szallitasiDij + kezelesiDij,
         },
     };
 };

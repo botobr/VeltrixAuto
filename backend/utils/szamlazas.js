@@ -108,6 +108,14 @@ const szamlaAdatok = (rendeles, partnerId, blockId, most = new Date()) => {
     if (rendeles.osszegek.kezelesiDij > 0) {
         tetelek.push({ name: 'Kezelési díj (utánvét)', unit_price: rendeles.osszegek.kezelesiDij, unit_price_type: 'gross', quantity: 1, unit: 'db', vat: AFA });
     }
+    // a kuponos kedvezmény negatív tételként (így a számla végösszege egyezik a fizetett összeggel)
+    if (rendeles.osszegek.kedvezmeny > 0) {
+        let nev = 'Kedvezmény';
+        if (rendeles.kupon && rendeles.kupon.kod) {
+            nev = 'Kedvezmény (kupon: ' + rendeles.kupon.kod + ')';
+        }
+        tetelek.push({ name: nev, unit_price: -rendeles.osszegek.kedvezmeny, unit_price_type: 'gross', quantity: 1, unit: 'db', vat: AFA });
+    }
 
     const nap = maiNap(most);
     return {
@@ -147,7 +155,28 @@ const szamlaSztornozasa = async (szamlaId, email) => {
         cancellation_reason: 'A rendelés lemondva',
         cancellation_recipients: email,
     });
-    return { szam: sztorno ? sztorno.invoice_number : null };
+    if (!sztorno) {
+        return { id: null, szam: null };
+    }
+    return { id: String(sztorno.id), szam: sztorno.invoice_number };
 };
 
-module.exports = { beallitva, szamlaKiallitasa, szamlaSztornozasa, szamlaAdatok, partnerAdatok, FIZETESI_MODOK };
+// A számla PDF letöltése a Billingóból (Buffer).
+// Ha a PDF még nem készült el, a Billingo 202-t ad vissza: ilyenkor 'keszul' hibát dobunk.
+const szamlaPdf = async (szamlaId) => {
+    const valasz = await fetch(BILLINGO_URL + '/documents/' + szamlaId + '/download', {
+        headers: { 'X-API-KEY': process.env.BILLINGO_API_KEY, Accept: 'application/pdf' },
+    });
+    if (valasz.status === 202) {
+        const hiba = new Error('A számla PDF még készül, próbáld újra pár másodperc múlva.');
+        hiba.keszul = true;
+        throw hiba;
+    }
+    if (!valasz.ok) {
+        throw new Error('Billingo hiba (' + valasz.status + ') a számla letöltésekor.');
+    }
+    const adat = await valasz.arrayBuffer();
+    return Buffer.from(adat);
+};
+
+module.exports = { beallitva, szamlaKiallitasa, szamlaSztornozasa, szamlaPdf, szamlaAdatok, partnerAdatok, FIZETESI_MODOK };

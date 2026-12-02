@@ -5,9 +5,9 @@ import { apiKeres } from './api';
 // A kosarat elküldi a szervernek ellenőrzésre: friss árak, készlet, szállítási és fizetési módok, végösszeg.
 // Ha egy termék már nem kapható, kiveszi a kosárból.
 export const useKosarEllenorzes = ({ szallitasiMod = null, fizetesiMod = null } = {}) => {
-    const { tetelek, eltavolitas } = useKosar();
+    const { tetelek, eltavolitas, kuponKod } = useKosar();
     // ebből tudjuk, hogy a kapott adat a mostani kosárhoz tartozik-e
-    const kulcs = JSON.stringify([tetelek, szallitasiMod, fizetesiMod]);
+    const kulcs = JSON.stringify([tetelek, szallitasiMod, fizetesiMod, kuponKod]);
     const [allapot, setAllapot] = useState({ kulcs: null, adat: null, hiba: '' });
 
     useEffect(() => {
@@ -18,7 +18,7 @@ export const useKosarEllenorzes = ({ szallitasiMod = null, fizetesiMod = null } 
         const vezerlo = new AbortController();
         // kicsit várunk, hogy gyors kattintgatásnál ne küldjünk sok kérést
         const idozito = setTimeout(() => {
-            const torzs = { tetelek: tetelek, szallitasiMod: szallitasiMod, fizetesiMod: fizetesiMod };
+            const torzs = { tetelek: tetelek, szallitasiMod: szallitasiMod, fizetesiMod: fizetesiMod, kuponKod: kuponKod };
             apiKeres('/kosar', { method: 'POST', body: torzs, signal: vezerlo.signal }, 'A kosár ellenőrzése nem sikerült.')
                 .then((adat) => {
                     setAllapot({ kulcs: kulcs, adat: adat, hiba: '' });
@@ -37,7 +37,7 @@ export const useKosarEllenorzes = ({ szallitasiMod = null, fizetesiMod = null } 
             clearTimeout(idozito);
             vezerlo.abort();
         };
-    }, [kulcs, tetelek, szallitasiMod, fizetesiMod, eltavolitas]);
+    }, [kulcs, tetelek, szallitasiMod, fizetesiMod, kuponKod, eltavolitas]);
 
     if (tetelek.length === 0) {
         return { adat: null, hiba: '', betolt: false, ures: true };

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Ikon from '../components/Ikon';
-import { apiKeres } from '../lib/api';
+import { API_URL, apiKeres } from '../lib/api';
 import { formatDatumIdo, kepMeret } from '../lib/auto';
 import { useSeo } from '../lib/useSeo';
 import { ft } from '../lib/webshop';
@@ -123,6 +123,15 @@ const Rendeles = () => {
         cim = <>Köszönjük a <span className="gradiens-szoveg">rendelésed!</span></>;
     }
 
+    // a számla letöltése (a kulccsal, így bejelentkezés nélkül is megy)
+    const szamlaLink = (sztorno) => {
+        let link = API_URL + '/rendelesek/' + encodeURIComponent(szam) + '/szamla?kulcs=' + encodeURIComponent(kulcs);
+        if (sztorno) {
+            link += '&sztorno=1';
+        }
+        return link;
+    };
+
     // a lépés osztálya: kész / aktuális / még nem
     const lepesOsztaly = (i) => {
         if (i < aktualisLepes) {
@@ -214,7 +223,10 @@ const Rendeles = () => {
                             {r.szamla && r.szamla.szam && (
                                 <div>
                                     <dt>Számla</dt>
-                                    <dd>{r.szamla.szam} – e-mailben elküldtük{r.szamla.sztornoSzam && ' (sztornózva)'}</dd>
+                                    <dd>
+                                        {r.szamla.szam} – <a href={szamlaLink(false)} download>letöltés (PDF)</a>
+                                        {r.szamla.sztornoSzam && <> · sztornó: {r.szamla.sztornoSzam} – <a href={szamlaLink(true)} download>letöltés (PDF)</a></>}
+                                    </dd>
                                 </div>
                             )}
                             {r.fizetes.visszaterites && r.fizetes.visszaterites.ekkor && (
@@ -228,7 +240,7 @@ const Rendeles = () => {
 
                 <aside className="uveg webshop-oldalsav">
                     <h2>Összesen</h2>
-                    <Osszesito osszegek={r.osszegek} szallitasKivalasztva />
+                    <Osszesito osszegek={r.osszegek} kuponKod={r.kupon ? r.kupon.kod : null} szallitasKivalasztva />
                     <Link className="gomb gomb-uveg" to="/alkatreszek">Vissza a webshopba</Link>
                 </aside>
             </div>

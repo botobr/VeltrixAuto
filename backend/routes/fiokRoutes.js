@@ -4,6 +4,7 @@ const AutoModel = require('../models/Auto');
 const FelhasznaloModel = require('../models/Felhasznalo');
 const { bejelentkezesSzukseges } = require('../middlewares/authMiddleware');
 const { autoValasz, parameterekTisztitasa, publikusFeltetelek, szuroEpitese } = require('../utils/autoSzuro');
+const felhasznaloValasz = require('../utils/felhasznaloValasz');
 
 const router = express.Router();
 const MAX_KEDVENC = 200;
@@ -203,6 +204,23 @@ router.delete('/fiok/keresesek/:id', async (req, res) => {
     kereses.deleteOne();
     await felhasznalo.save();
     return res.status(200).json({ uzenet: 'Keresés törölve.' });
+});
+
+// ---------- Beállítások ----------
+
+// e-mail értesítés be/ki, ha egy kedvenc autó ára csökken
+router.patch('/fiok/beallitasok', async (req, res) => {
+    const adatok = req.body || {};
+    if (typeof adatok.arErtesites !== 'boolean') {
+        return res.status(400).json({ hiba: 'Érvénytelen beállítás.' });
+    }
+    const felhasznalo = await felhasznaloBetoltese(req, res);
+    if (!felhasznalo) {
+        return;
+    }
+    felhasznalo.arErtesites = adatok.arErtesites;
+    await felhasznalo.save();
+    return res.status(200).json({ felhasznalo: felhasznaloValasz(felhasznalo) });
 });
 
 module.exports = router;

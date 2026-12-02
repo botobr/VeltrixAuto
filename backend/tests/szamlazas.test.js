@@ -63,3 +63,21 @@ test('partner: magánszemély adószám nélkül, cég adószámmal', () => {
     assert.equal(ceges.taxcode, '12345678-2-42');
     assert.equal(ceges.tax_type, 'HAS_TAX_NUMBER');
 });
+
+test('kupon: a kedvezmény negatív tételként szerepel, a számla végösszege egyezik a fizetettel', () => {
+    const kuponos = {
+        ...rendeles,
+        kupon: { kod: 'TAVASZ10' },
+        osszegek: { termekek: 65800, kedvezmeny: 6580, szallitas: 2490, kezelesiDij: 590, vegosszeg: 62300 },
+    };
+    const adatok = szamlaAdatok(kuponos, 1, 1);
+    const utolso = adatok.items[adatok.items.length - 1];
+    assert.equal(utolso.name, 'Kedvezmény (kupon: TAVASZ10)');
+    assert.equal(utolso.unit_price, -6580);
+
+    let osszeg = 0;
+    for (const tetel of adatok.items) {
+        osszeg += tetel.unit_price * tetel.quantity;
+    }
+    assert.equal(osszeg, kuponos.osszegek.vegosszeg);
+});

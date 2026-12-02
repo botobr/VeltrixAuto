@@ -3,6 +3,7 @@ import { olvas, ir } from '../lib/tarolo';
 import { KosarContext, MAX_MENNYISEG } from './kosar';
 
 const KULCS = 'veltrix-kosar';
+const KUPON_KULCS = 'veltrix-kupon';
 
 // a localStorage-ból olvasott kosár ellenőrzése (ha valaki belepiszkált, ne omoljon össze)
 const tisztitas = (lista) => {
@@ -26,11 +27,23 @@ const tisztitas = (lista) => {
 // Csak a termék id-ját és a darabszámot tároljuk, az árat mindig a szervertől kérjük.
 export const KosarProvider = ({ children }) => {
     const [tetelek, setTetelek] = useState(() => tisztitas(olvas(KULCS, [])));
+    // a beírt kuponkód (a pénztárban is kell, ezért itt tároljuk)
+    const [kuponKod, setKuponKod] = useState(() => {
+        const mentett = olvas(KUPON_KULCS, '');
+        if (typeof mentett === 'string') {
+            return mentett;
+        }
+        return '';
+    });
 
     // minden változásnál elmentjük
     useEffect(() => {
         ir(KULCS, tetelek);
     }, [tetelek]);
+
+    useEffect(() => {
+        ir(KUPON_KULCS, kuponKod);
+    }, [kuponKod]);
 
     // ha egy másik fülön változik a kosár, itt is frissítjük
     useEffect(() => {
@@ -83,8 +96,10 @@ export const KosarProvider = ({ children }) => {
         setTetelek((elozo) => elozo.filter((tetel) => !torlendok.includes(tetel.id)));
     }, []);
 
+    // a rendelés után a kosár és a kupon is kiürül
     const urites = useCallback(() => {
         setTetelek([]);
+        setKuponKod('');
     }, []);
 
     const value = useMemo(() => {
@@ -102,8 +117,8 @@ export const KosarProvider = ({ children }) => {
             return 0;
         };
 
-        return { tetelek, darab, mennyiseg, hozzaadas, mennyisegBeallitas, eltavolitas, urites };
-    }, [tetelek, hozzaadas, mennyisegBeallitas, eltavolitas, urites]);
+        return { tetelek, darab, mennyiseg, hozzaadas, mennyisegBeallitas, eltavolitas, urites, kuponKod, setKuponKod };
+    }, [tetelek, kuponKod, hozzaadas, mennyisegBeallitas, eltavolitas, urites]);
 
     return <KosarContext.Provider value={value}>{children}</KosarContext.Provider>;
 };
