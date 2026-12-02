@@ -29,7 +29,7 @@ Használtautó-kereskedés weboldala tuning alkatrész webshoppal.
 | Számlázás | Billingo API v3 |
 | E-mail | Nodemailer (SMTP) |
 | Biztonság | helmet (CSP, biztonsági fejlécek), saját kéréskorlátozó, bcrypt jelszó-titkosítás |
-| Tesztek | Node.js `node:test` (unit és integrációs), mongodb-memory-server, Cypress (E2E) |
+| Tesztek | Node.js `node:test` (backend unit és integrációs), mongodb-memory-server, Vitest + Testing Library (frontend unit), Cypress (E2E), axe-core (akadálymentesség) |
 
 ## Mappaszerkezet
 
@@ -114,7 +114,8 @@ A frontendnek egy változója van, a `VITE_API_URL` (alapból `http://localhost:
 | frontend | `npm run dev` | fejlesztői szerver |
 | frontend | `npm run build` | éles build a `dist` mappába |
 | frontend | `npm run lint` | ESLint |
-| frontend | `npm run e2e` | Cypress E2E tesztek (lásd lent) |
+| frontend | `npm test` | Vitest unit tesztek (`npm run test:figyel`: mentéskor újrafut) |
+| frontend | `npm run e2e` | Cypress E2E és akadálymentességi tesztek (lásd lent) |
 
 ## Tesztek
 
@@ -125,12 +126,15 @@ A részletes leírás és az összes teszteset: [backend/tests/tesztelesi_dokume
 | Unit | `cd backend && npm run test:egyseg` | függvények önmagukban (validáció, dashboard számítások, számla adatai…) |
 | Integrációs | `cd backend && npm run test:integracio` | a valódi API, valódi (memóriában futó) MongoDB-vel |
 | Összes backend | `cd backend && npm test` | a fenti kettő együtt |
-| E2E | `cd frontend && npm run e2e` | a teljes oldal böngészőben (Cypress) |
+| Frontend unit | `cd frontend && npm test` | a `src/lib` függvényei és hookjai (Vitest, jsdom) |
+| E2E | `cd frontend && npm run e2e` | a teljes oldal böngészőben (Cypress), benne az akadálymentességi ellenőrzés |
 | E2E felülettel | `cd frontend && npm run e2e:open` | a Cypress ablaka, a tesztek egyenként futtathatók |
 
 - **A tesztek nem nyúlnak az éles adatokhoz.** Az integrációs és az E2E tesztek is saját, memóriában futó adatbázist indítanak. A Cloudinary, a Stripe, a Billingo és az e-mail helyett kamu függvények futnak.
 - **Szándékos hibák:** a `npm test` eredményében **2 szándékosan sikertelen** teszt van (`fail demo`). Ezek a tesztelési dokumentáció példái arra, hogy a teszt észreveszi az eltérést.
 - **Első futtatás:** a MongoDB egyszer letöltődik (kb. 100 MB), ezért az első futtatás lassabb, és néha időtúllépéssel elbukik. Ilyenkor csak futtasd újra.
+- **Akadálymentesség:** az `akadalymentesseg.cy.js` az oldal összes fő nézetét ellenőrzi az axe-core-ral (WCAG 2.1 A és AA szabályok). Bármelyik Cypress tesztben használható a `cy.akadalymentesseg()` parancs.
+- **Windows és a frontend unit tesztek:** az `npm test` egy kis indítón keresztül fut (`vitest-inditas.js`), mert a VS Code terminálja kisbetűs meghajtóval (`c:\...`) nyitja meg a mappát, és ilyenkor a Vitest magában elbukna.
 - **E2E portok:** az E2E tesztek a 3601-es (backend) és az 5174-es (frontend) portot használják, így a fejlesztői szerverek mellett is futtathatók.
 
 ## Szerepkörök és jogosultságok

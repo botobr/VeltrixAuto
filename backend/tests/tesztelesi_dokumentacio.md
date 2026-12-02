@@ -4,9 +4,10 @@
 
 A tesztelés célja a Veltrix alkalmazás (használtautó-kereskedés és tuning alkatrész webshop) működésének ellenőrzése, három szinten:
 
-- **unit tesztek:** egy-egy függvény önmagában (pl. az autó adatainak ellenőrzése, a dashboard számításai, a számla adatai);
+- **unit tesztek:** egy-egy függvény önmagában – a backendben (pl. az autó adatainak ellenőrzése, a dashboard számításai, a számla adatai) és a frontendben (formázás, szűrők, hitelszámítás, API-hívás, hookok);
 - **integrációs tesztek:** a valódi backend API, valódi (memóriában futó) MongoDB adatbázissal;
-- **E2E (végponttól végpontig) tesztek:** a teljes weboldal böngészőben, Cypress-szel.
+- **E2E (végponttól végpontig) tesztek:** a teljes weboldal böngészőben, Cypress-szel;
+- **akadálymentességi tesztek:** az oldalak automatikus ellenőrzése az axe-core-ral (WCAG 2.1 A és AA).
 
 A dokumentum 2–7. fejezete a backend alap HTTP-végpontjait vizsgáló `backend/tests/server.test.js` fájlt mutatja be részletesen (benne a szándékosan sikertelen tesztekkel). A 8. fejezet a teljes tesztcsomagot sorolja fel.
 
@@ -32,7 +33,9 @@ A fájl 4 sikeres és 2 szándékosan sikertelen tesztesetet tartalmaz. A sikert
 | Tesztelési keretrendszer (backend) | Node.js beépített `node:test` modulja |
 | Ellenőrzés | Node.js beépített `assert/strict` modulja |
 | Adatbázis a tesztekhez | `mongodb-memory-server` (memóriában futó MongoDB, minden teszt előtt kiürítve) |
+| Frontend unit tesztek | Vitest 5 + Testing Library, jsdom (böngésző helyett) |
 | E2E eszköz | Cypress 16 (külön tesztszerverrel: `backend/tests/e2e/szerver.js`) |
+| Akadálymentesség | axe-core 4 (saját `cy.akadalymentesseg()` Cypress parancs) |
 | Tesztparancsok | `npm test` (backend), `npm run e2e` (frontend) |
 
 A tesztek nem használják az éles adatbázist és a külső szolgáltatásokat: a Cloudinary (képfeltöltés), a Stripe (fizetés), a Billingo (számlázás) és az e-mail küldés helyett a tesztek kamu függvényeket használnak, amelyek megjegyzik, hogy mit kellett volna csinálniuk.
@@ -109,7 +112,8 @@ A két sikertelen teszt bemutató célú. Ezek nem backend-hibát jeleznek: a te
 | `npm test` | `backend` | az összes unit és integrációs teszt |
 | `npm run test:egyseg` | `backend` | csak a unit tesztek |
 | `npm run test:integracio` | `backend` | csak az integrációs tesztek |
-| `npm run e2e` | `frontend` | a Cypress E2E tesztek (elindítja a tesztszervert és a frontendet is) |
+| `npm test` | `frontend` | a frontend unit tesztek (Vitest) |
+| `npm run e2e` | `frontend` | a Cypress E2E és akadálymentességi tesztek (elindítja a tesztszervert és a frontendet is) |
 | `npm run e2e:open` | `frontend` | a Cypress ablaka, a tesztek egyenként futtathatók |
 
 ### 8.2 Unit tesztek (`backend/tests/*.test.js`)
@@ -236,7 +240,22 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 - kifizetett, számlázott rendelés lemondásakor a számlát sztornózzuk
 - számla nélküli (ki nem fizetett) rendeléshez nem kérhető számla
 
-### 8.4 E2E tesztek (`frontend/cypress/e2e/*.cy.js`)
+### 8.4 Frontend unit tesztek (`frontend/src/lib/*.test.js`, Vitest)
+
+A tesztek a böngésző helyett jsdom-ban futnak. A szervert nem hívják meg: a `fetch` és az `apiKeres` kamu függvény.
+
+| Fájl | Tesztek | Mit tesztel |
+| --- | :---: | --- |
+| `hitel.test.js` | 5 | törlesztőrészlet (0 Ft, kamat nélkül, kézzel számolt érték, futamidő hatása), „havi X Ft-tól” |
+| `szurok.test.js` | 10 | URL-ből szűrők, aktív szűrők száma, lista szétbontása, szűrőcímkék (tartományok, évjárat, többes érték), minden címkéhez van törlendő paraméter |
+| `webshop.test.js` | 8 | forint formázás, készlet szövege, kompatibilitás szövege, termék URL, termék űrlap a szerver adataiból |
+| `auto.test.js` | 14 | autó űrlap (szöveggé alakítás, dátum, igen/nem, telephely), egyedi mezők, előnézet számai, elküldött adatok, formázás, műszaki adatok sorai (LE→kW, kWh, üres sorok kihagyása), Cloudinary kép méret |
+| `tarolo.test.js` | 5 | localStorage / sessionStorage írás-olvasás, hibás JSON, elérhetetlen tároló (privát mód) |
+| `api.test.js` | 4 | GET sütikkel, POST JSON törzzsel, hibaüzenet és státusz a szervertől, nem JSON hibaválasz |
+| `useSeo.test.jsx` | 3 | oldal címe, meta adatok, canonical link, noindex, JSON-LD be- és kikerül |
+| `useKosarEllenorzes.test.jsx` | 4 | üres kosárnál nincs kérés, a kosár és a módok elküldése, a nem kapható termék kikerül a kosárból, hibaüzenet |
+
+### 8.5 E2E tesztek (`frontend/cypress/e2e/*.cy.js`)
 
 A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 felhasználó, 4 autó, 5 alkatrész, 1 telephely). Tesztfelhasználók: `admin@teszt.hu`, `ertekesito@teszt.hu`, `vasarlo@teszt.hu`, jelszó: `Teszt1234`.
 
@@ -248,15 +267,24 @@ A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 fe
 | `fizetes.cy.js` | 2 | kártyás fizetés sikeres és lejárt esete (Stripe visszajelzés szimulálásával) |
 | `admin.cy.js` | 6 | dashboard, rendeléskezelés e-mail értesítéssel, készlet és láthatóság, új termék; értékesítő és vásárló jogai |
 | `mobil.cy.js` | 8 | mobil menü, kosár és pénztár telefon méreten, süti-tájékoztató |
+| `akadalymentesseg.cy.js` | 9 | axe-core ellenőrzés 30 oldalon / nézetben: nyilvános oldalak, webshop, kosár és pénztár, belépés, tartalmi oldalak, 404, mobil menü, fiók fülei, az admin összes füle és a szerkesztők |
 
-### 8.5 Eredmények
+Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabály × oldal), mind javítva lett:
+
+- a logó linkjének felolvasott neve („Veltrix – főoldal”) nem tartalmazta a látható szöveget („VELTRIX AUTÓK”) – minden oldalon;
+- a feliratos kedvenc / összehasonlítás gomb és a kosár ikon neve eltért a látható szövegtől;
+- a kosárban és az admin hirdetéslistán a kép-linkeknek nem volt nevük (most a felolvasó átugorja őket, mert a mellettük lévő név ugyanoda visz);
+- az „Akció” címke fehér szövegének kontrasztja 2,7:1 volt a 4,5:1 helyett (sötétebb piros háttér lett).
+
+### 8.6 Eredmények
 
 | Tesztcsomag | Tesztek | Sikeres | Sikertelen |
 | --- | :---: | :---: | :---: |
 | Backend (`npm test`): unit + integrációs | 86 | 84 | 2 (szándékos, T05 és T06) |
-| E2E (`npm run e2e`) | 34 | 34 | 0 |
+| Frontend unit (`npm test`) | 53 | 53 | 0 |
+| E2E + akadálymentesség (`npm run e2e`) | 43 | 43 | 0 |
 
-### 8.6 A tesztek által megtalált hibák (példák)
+### 8.7 A tesztek által megtalált hibák (példák)
 
 A tesztek fejlesztés közben valódi hibákat is megtaláltak. Néhány példa:
 
