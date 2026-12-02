@@ -8,7 +8,7 @@ export default defineConfig([
   globalIgnores(['dist', 'cypress/screenshots', 'cypress/videos', 'cypress/downloads']),
   {
     files: ['**/*.{js,jsx}'],
-    ignores: ['cypress/**', 'cypress.config.js'],
+    ignores: ['cypress/**', 'cypress.config.js', 'vitest-inditas.js'],
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat.recommended,
@@ -28,9 +28,9 @@ export default defineConfig([
       globals: { ...globals.browser, ...globals.mocha, cy: 'readonly', Cypress: 'readonly', expect: 'readonly', assert: 'readonly' },
     },
   },
-  // Node-ban futó fájlok: a tesztindító és a Cypress-konfiguráció.
+  // Node-ban futó fájlok: a tesztindítók és a Cypress-konfiguráció.
   {
-    files: ['cypress/inditas.js', 'cypress.config.js'],
+    files: ['cypress/inditas.js', 'cypress.config.js', 'vitest-inditas.js'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },

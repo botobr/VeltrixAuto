@@ -69,5 +69,11 @@ export default defineConfig(({ mode }) => {
     preview: {
       headers: BIZTONSAGI_FEJLECEK,
     },
+    // unit tesztek (Vitest): npm test
+    test: {
+      environment: 'jsdom', // böngésző helyett (document, localStorage)
+      include: ['src/**/*.test.{js,jsx}'],
+      restoreMocks: true,
+    },
   }
 })
