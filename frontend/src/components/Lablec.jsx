@@ -38,9 +38,10 @@ const Lablec = () => {
         <footer className="lablec">
             <div className="lablec-belso">
                 <div className="lablec-marka">
-                    <Link className="nav-logo" to="/" aria-label="Veltrix – főoldal">
+                    <Link className="nav-logo" to="/">
                         <span className="nav-emblema" aria-hidden="true">V</span>
-                        <span className="nav-logo-szoveg">VELTRIX<small>AUTÓK</small></span>
+                        <span className="nav-logo-szoveg">VELTRIX <small>AUTÓK</small></span>
+                        <span className="sr-only"> – főoldal</span>
                     </Link>
                     <p>Válogatott használt autók átlátható adatokkal, garanciával és személyes kiszolgálással.</p>
                 </div>

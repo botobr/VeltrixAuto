@@ -63,3 +63,45 @@ Cypress.Commands.add('szoveg', { prevSubject: 'element' }, (elem, ...vartak) => 
         }
     });
 });
+
+// ---------- Akadálymentesség (axe-core) ----------
+
+// Az oldal akadálymentességi ellenőrzése az axe-core-ral (WCAG 2.1 "A" és "AA" szabályok).
+// Ha hibát talál, a teszt elbukik, és kiírja, melyik szabály, melyik elemeknél.
+// Példa: cy.akadalymentesseg()
+// Ha { csakJelentes: true }, nem bukik el, hanem visszaadja a hibák listáját (felméréshez).
+Cypress.Commands.add('akadalymentesseg', (beallitasok = {}) => {
+    // az eredeti axe-core fájlt olvassuk be (a webpack által átalakított változat a böngészőben nem futna)
+    cy.readFile('node_modules/axe-core/axe.min.js', { log: false }).then((axeForras) => {
+        return cy.window({ log: false }).then((win) => {
+            // az animációk kikapcsolása, hogy a beúszó (még átlátszó) elemek ne zavarják a kontraszt mérését
+            if (!win.document.getElementById('teszt-animacio-nelkul')) {
+                const stilus = win.document.createElement('style');
+                stilus.id = 'teszt-animacio-nelkul';
+                stilus.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
+                win.document.head.appendChild(stilus);
+            }
+            // az axe-core betöltése az oldalba (egyszer)
+            if (!win.axe) {
+                win.eval(axeForras);
+            }
+            return win.axe.run(win.document, {
+                runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+            });
+        });
+    }).then((eredmeny) => {
+        const hibak = eredmeny.violations;
+        const sorok = [];
+        for (const hiba of hibak) {
+            const elemek = hiba.nodes.slice(0, 4).map((elem) => elem.target.join(' ')).join(' | ');
+            sorok.push(hiba.id + ' [' + hiba.impact + ', ' + hiba.nodes.length + ' db]: ' + hiba.help + ' → ' + elemek);
+            Cypress.log({ name: 'akadálymentesség', message: hiba.id + ': ' + hiba.help + ' (' + hiba.nodes.length + ' elem)' });
+        }
+        if (beallitasok.csakJelentes) {
+            return sorok;
+        }
+        const uzenet = 'akadálymentességi hibák: ' + sorok.join(' ||| ');
+        expect(hibak.length, uzenet).to.equal(0);
+        return sorok;
+    });
+});

@@ -47,7 +47,7 @@ export const KedvencGomb = ({ auto, cimkevel = false, className = '' }) => {
             className={osztaly}
             onClick={kattintas}
             aria-pressed={kedvenc}
-            aria-label={leiras}
+            aria-label={cimkevel ? undefined : leiras}
             title={hiba || felirat}
         >
             <Ikon nev="sziv" kitoltes={kedvenc} />
@@ -87,7 +87,7 @@ export const OsszehasonlitasGomb = ({ auto, cimkevel = false, className = '' }) 
             onClick={kattintas}
             aria-pressed={kivalasztva}
             disabled={letiltva}
-            aria-label={leiras}
+            aria-label={cimkevel ? undefined : leiras}
             title={cim}
         >
             <Ikon nev={kivalasztva ? 'pipa' : 'osszehasonlit'} />

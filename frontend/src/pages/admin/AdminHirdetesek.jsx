@@ -161,7 +161,8 @@ const AdminHirdetesek = () => {
                         }
                         return (
                             <article className={osztaly} key={auto._id} aria-busy={foglalt}>
-                                <Link className="admin-hirdetes-kep" to={autoUrl(auto)}>
+                                {/* a kép ugyanoda visz, mint a név, ezért a felolvasó és a Tab átugorja */}
+                                <Link className="admin-hirdetes-kep" to={autoUrl(auto)} tabIndex={-1} aria-hidden="true">
                                     {auto.kep ? <img src={kepMeret(auto.kep, 320)} alt="" loading="lazy" /> : <span>VELTRIX</span>}
                                     {auto.kiemelt && <span className="auto-cimke auto-cimke-kiemelt"><Ikon nev="csillag" meret={11} kitoltes /></span>}
                                 </Link>

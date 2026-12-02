@@ -20,7 +20,8 @@
 }
 
 .alkatresz-cimke-akcio {
-    background: var(--hiba) !important;
+    /* sötétebb piros, hogy a fehér szöveg jól olvasható legyen (kontraszt 4,7:1) */
+    background: #d6334c !important;
     border-color: transparent !important;
     color: #fff !important;
 }

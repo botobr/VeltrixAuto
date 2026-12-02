@@ -4,6 +4,15 @@ import { defineConfig } from 'cypress';
 // A tesztek egy külön tesztszerverrel futnak (memóriában lévő adatbázissal), nem az éles adatokkal.
 export default defineConfig({
     e2e: {
+        setupNodeEvents(on) {
+            // cy.task('naplo', szoveg): kiírás a terminálba (pl. az akadálymentességi felméréshez)
+            on('task', {
+                naplo(szoveg) {
+                    console.log(szoveg);
+                    return null;
+                },
+            });
+        },
         baseUrl: 'http://localhost:5174',
         // a tesztszerver címe (a tesztekben: Cypress.expose('apiUrl'))
         expose: {

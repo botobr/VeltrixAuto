@@ -75,7 +75,8 @@ const Kosar = () => {
                 <section className="uveg kosar-tetelek" aria-label="Kosár tételei">
                     {adat.tetelek.map((t) => (
                         <article key={t.id} className={t.hiba ? 'kosar-tetel kosar-tetel-hiba' : 'kosar-tetel'}>
-                            <Link to={alkatreszUrl(t)} className="kosar-kep">
+                            {/* a kép ugyanoda visz, mint a név, ezért a felolvasó és a Tab átugorja */}
+                            <Link to={alkatreszUrl(t)} className="kosar-kep" tabIndex={-1} aria-hidden="true">
                                 {t.kep ? <img src={kepMeret(t.kep, 200)} alt="" /> : <span>VELTRIX</span>}
                             </Link>
                             <div className="kosar-tetel-fo">

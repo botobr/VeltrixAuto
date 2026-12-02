@@ -54,11 +54,6 @@ const Nav = () => {
         }
     }
 
-    let kosarFelirat = 'Kosár';
-    if (kosarDarab) {
-        kosarFelirat = 'Kosár (' + kosarDarab + ' termék)';
-    }
-
     let fejlecOsztaly = 'nav-fejlec';
     if (gorgetett) {
         fejlecOsztaly += ' nav-gorgetett';
@@ -70,9 +65,10 @@ const Nav = () => {
     return (
         <header className={fejlecOsztaly}>
             <nav className="nav-kontener" aria-label="Fő navigáció">
-                <Link className="nav-logo" to="/" aria-label="Veltrix – főoldal">
+                <Link className="nav-logo" to="/">
                     <span className="nav-emblema" aria-hidden="true">V</span>
-                    <span className="nav-logo-szoveg">VELTRIX<small>AUTÓK</small></span>
+                    <span className="nav-logo-szoveg">VELTRIX <small>AUTÓK</small></span>
+                    <span className="sr-only"> – főoldal</span>
                 </Link>
 
                 <button
@@ -95,9 +91,12 @@ const Nav = () => {
                         {munkatars && <NavLink to="/admin">Admin</NavLink>}
                     </div>
                     <div className="nav-fiok">
-                        <Link className="nav-kosar ikon-gomb" to="/kosar" aria-label={kosarFelirat} title="Kosár">
+                        {/* a link neve a tartalmából jön: "Kosár 3 termék" (a látható szám is benne van) */}
+                        <Link className="nav-kosar ikon-gomb" to="/kosar" title="Kosár">
                             <Ikon nev="kosar" meret={19} />
+                            <span className="sr-only">Kosár</span>
                             {kosarDarab > 0 && <span className="nav-jelveny">{kosarDarab > 99 ? '99+' : kosarDarab}</span>}
+                            {kosarDarab > 0 && <span className="sr-only"> termék</span>}
                         </Link>
                         {felhasznalo ? (
                             <>

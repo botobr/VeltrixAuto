@@ -1,0 +1,97 @@
+// Akadálymentességi ellenőrzés (axe-core, WCAG 2.1 A és AA) az oldal összes fő nézetén.
+// Ha egy oldalon hibát talál, a teszt kiírja a szabályt és az érintett elemeket.
+
+// megvárjuk, amíg az oldal betölt (nincs pörgő ikon és üres helyfoglaló kártya)
+const betoltve = () => {
+    cy.get('main').should('exist');
+    cy.get('.porgo').should('not.exist');
+    cy.get('.auto-vaz').should('not.exist');
+};
+
+const ellenoriz = (utvonal, beallitasok = {}) => {
+    cy.visit(utvonal, beallitasok);
+    betoltve();
+    cy.akadalymentesseg();
+};
+
+describe('Akadálymentesség – nyilvános oldalak', () => {
+    beforeEach(() => {
+        cy.visszaallitas();
+    });
+
+    it('főoldal, kínálat, autó adatlap', function () {
+        ellenoriz('/');
+        ellenoriz('/autok');
+        ellenoriz('/autok/' + this.adatok.autok.bmw);
+    });
+
+    it('webshop: lista és termékoldal', function () {
+        ellenoriz('/alkatreszek');
+        ellenoriz('/alkatreszek/' + this.adatok.alkatreszek.futomu);
+    });
+
+    it('kosár és pénztár', function () {
+        ellenoriz('/kosar');
+        const kosar = JSON.stringify([{ id: this.adatok.alkatreszek.szuro, mennyiseg: 1 }]);
+        const kosarral = {
+            onBeforeLoad: (win) => {
+                win.localStorage.setItem('veltrix-kosar', kosar);
+            },
+        };
+        ellenoriz('/kosar', kosarral);
+        ellenoriz('/penztar', kosarral);
+    });
+
+    it('belépés, regisztráció, elfelejtett jelszó', () => {
+        ellenoriz('/belepes');
+        ellenoriz('/regisztracio');
+        ellenoriz('/jelszo-elfelejtve');
+    });
+
+    it('tartalmi oldalak és a 404-es oldal', function () {
+        ellenoriz('/rolunk');
+        ellenoriz('/szolgaltatasok');
+        ellenoriz('/aszf');
+        ellenoriz('/osszehasonlitas?autok=' + this.adatok.autok.bmw + ',' + this.adatok.autok.golf);
+        ellenoriz('/nincs-ilyen-oldal');
+    });
+
+    it('mobil nézet nyitott menüvel', () => {
+        cy.viewport(390, 844);
+        cy.visit('/');
+        betoltve();
+        cy.get('.nav-menu-gomb').click();
+        cy.akadalymentesseg();
+    });
+});
+
+describe('Akadálymentesség – fiók és admin', () => {
+    beforeEach(() => {
+        cy.visszaallitas();
+    });
+
+    it('vásárló: fiók fülei', () => {
+        cy.bejelentkezes('vasarlo');
+        ellenoriz('/fiok');
+        ellenoriz('/fiok?lap=rendelesek');
+        ellenoriz('/fiok?lap=keresesek');
+        ellenoriz('/fiok?lap=profil');
+    });
+
+    it('admin: dashboard és a fülek', () => {
+        cy.bejelentkezes('admin');
+        ellenoriz('/admin');
+        ellenoriz('/admin?lap=hirdetesek');
+        ellenoriz('/admin?lap=rendelesek');
+        ellenoriz('/admin?lap=alkatreszek');
+        ellenoriz('/admin?lap=erdeklodesek');
+        ellenoriz('/admin?lap=telephelyek');
+        ellenoriz('/admin?lap=felhasznalok');
+    });
+
+    it('admin: szerkesztő űrlapok', () => {
+        cy.bejelentkezes('admin');
+        ellenoriz('/admin/autok/uj');
+        ellenoriz('/admin/alkatreszek/uj');
+    });
+});
