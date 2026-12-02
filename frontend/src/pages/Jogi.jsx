@@ -85,6 +85,12 @@ const Aszf = () => (
             a terméket ezen az áron értékesíteni; ilyenkor felajánljuk a helyes áron történő vásárlást, vagy a vevő díjmentesen
             visszaléphet.
         </p>
+        <p>
+            <strong>Kuponkódok.</strong> Időnként kuponkódot adunk ki, amely a kosárban váltható be. A kupon feltételeit
+            (kedvezmény mértéke, minimális rendelési érték, érvényességi idő, felhasználások száma) a kiadáskor közöljük.
+            Rendelésenként egy kupon használható; a kedvezmény a termékek árából jár, a szállítási és a kezelési díjra nem
+            vonatkozik, készpénzre nem váltható. Ha a rendelést lemondják, a kupon felhasználása visszajár (ha még érvényes).
+        </p>
         <p>A rendelés menete:</p>
         <ol>
             <li>a kiválasztott termékeket a kosárba helyezi, ahol a mennyiség módosítható és a tételek törölhetők;</li>
@@ -127,7 +133,7 @@ const Aszf = () => (
         </ul>
         <p>
             A vásárlásról elektronikus számlát állítunk ki, amelyet a fizetés beérkezése után (utánvétnél és átvételkori
-            fizetésnél a teljesítéskor) e-mailben küldünk el. Ha egy már kifizetett rendelést lemondunk, bankkártyás fizetésnél
+            fizetésnél a teljesítéskor) e-mailben küldünk el; a számla PDF-ben a rendelés oldaláról is letölthető. Ha egy már kifizetett rendelést lemondunk, bankkártyás fizetésnél
             az összeget automatikusan visszatérítjük a fizetéshez használt kártyára, és a számlát sztornózzuk.
         </p>
 
@@ -135,7 +141,7 @@ const Aszf = () => (
         <ul>
             <li>
                 <strong>Házhozszállítás futárral</strong> Magyarország területén: díja {ft(DIJAK.futar)},{' '}
-                {ft(DIJAK.ingyenesSzallitasHatar)} termékérték felett ingyenes. Készleten lévő terméknél a csomagot általában
+                {ft(DIJAK.ingyenesSzallitasHatar)} termékérték felett (kupon esetén a kedvezménnyel csökkentett értéket nézzük) ingyenes. Készleten lévő terméknél a csomagot általában
                 1–2 munkanapon belül átadjuk a futárszolgálatnak, a kézbesítés ezt követően 1–3 munkanap.
             </li>
             <li>
@@ -268,7 +274,7 @@ const Adatkezeles = () => (
                     <tr>
                         <td>Felhasználói fiók</td>
                         <td>név, e-mail-cím, jelszó (titkosított lenyomatként), kedvencek, mentett keresések</td>
-                        <td>a fiókhoz kötött szolgáltatások nyújtása – szerződés teljesítése (GDPR 6. cikk (1) b))</td>
+                        <td>a fiókhoz kötött szolgáltatások nyújtása (pl. értesítés a kedvenc autó árcsökkenéséről, ami a fiókban kikapcsolható) – szerződés teljesítése (GDPR 6. cikk (1) b))</td>
                         <td>a fiók törléséig</td>
                     </tr>
                     <tr>

@@ -150,6 +150,7 @@ A két sikertelen teszt bemutató célú. Ezek nem backend-hibát jeleznek: a te
 - számla adatai: bruttó árak 27% ÁFA-val, szállítás és kezelési díj külön sorban (a tételek összege egyezik a végösszeggel)
 - ingyenes szállításnál nincs szállítási sor; kártyánál online bankkártya a fizetési mód
 - partner: magánszemély adószám nélkül, cég adószámmal
+- kupon: a kedvezmény negatív tételként szerepel, a számla végösszege egyezik a fizetettel
 
 **`server.test.js`** – lásd a 2–7. fejezetet.
 
@@ -170,7 +171,7 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 
 **`jogosultsagok.test.js`** – szerepkörök és fiókbiztonság
 
-- jogosultsági mátrix: 24 védett végpont × 4 szerepkör (vendég, vásárló, értékesítő, admin)
+- jogosultsági mátrix: 29 védett végpont × 4 szerepkör (vendég, vásárló, értékesítő, admin)
 - /auth/profil: a jogok listája a szerepkörhöz igazodik
 - admin értékesítőt hoz létre; ismeretlen szerepkör elutasítva
 - lefokozás azonnal érvényes, a munkamenet nem őrzi meg a régi jogot
@@ -240,6 +241,33 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 - kifizetett, számlázott rendelés lemondásakor a számlát sztornózzuk
 - számla nélküli (ki nem fizetett) rendeléshez nem kérhető számla
 
+**`webshop-szamla-letoltes.test.js`** – számla letöltése PDF-ben (új)
+
+- a vevő a rendelés kulcsával letöltheti a számlát PDF-ben
+- kulcs nélkül, rossz kulccsal vagy számla nélkül nem tölthető le
+- admin és értékesítő letöltheti, a sztornó számlát is
+- ha a Billingo még készíti a PDF-et: 503 és érthető üzenet
+
+**`webshop-kuponok.test.js`** – kuponkódok (új)
+
+- admin kupont hoz létre; hibás adatot és ismétlődő kódot elutasít
+- kosár: százalékos kupon a termékek árából; a kód kisbetűvel is jó
+- kosár: fix összegű kupon nem lehet több a termékek áránál
+- kosár: érvénytelen kuponoknál (nem létezik, inaktív, még nem / már nem érvényes, elfogyott, túl kicsi rendelés) hibaüzenet, és nincs kedvezmény
+- rendelés kuponnal: a kedvezmény bekerül a rendelésbe, a kupon felhasználása nő
+- rendelés érvénytelen kuponnal nem megy át (a vevő ne fizessen többet a vártnál)
+- egyszer használható kupon: a második rendelés elutasítva, a készlet nem fogy
+- párhuzamos rendelés az utolsó kuponra: pontosan egy sikerül
+- lemondáskor a kupon felhasználása (egyszer) visszakerül
+
+**`arcsokkenes.test.js`** – árcsökkenés-értesítő (új)
+
+- árcsökkenéskor a kedvencnek jelölők e-mailt kapnak, és a régi ár látszik
+- többszöri csökkenésnél a legelső ár marad a régi ár; áremeléskor megszűnik
+- 30 napnál régebbi árcsökkenést már nem jelzünk
+- aki kikapcsolta, nem kap levelet; áremelésnél és rejtett autónál senki
+- a beállítás csak igaz/hamis lehet, és bejelentkezés kell hozzá
+
 ### 8.4 Frontend unit tesztek (`frontend/src/lib/*.test.js`, Vitest)
 
 A tesztek a böngésző helyett jsdom-ban futnak. A szervert nem hívják meg: a `fetch` és az `apiKeres` kamu függvény.
@@ -253,21 +281,21 @@ A tesztek a böngésző helyett jsdom-ban futnak. A szervert nem hívják meg: a
 | `tarolo.test.js` | 5 | localStorage / sessionStorage írás-olvasás, hibás JSON, elérhetetlen tároló (privát mód) |
 | `api.test.js` | 4 | GET sütikkel, POST JSON törzzsel, hibaüzenet és státusz a szervertől, nem JSON hibaválasz |
 | `useSeo.test.jsx` | 3 | oldal címe, meta adatok, canonical link, noindex, JSON-LD be- és kikerül |
-| `useKosarEllenorzes.test.jsx` | 4 | üres kosárnál nincs kérés, a kosár és a módok elküldése, a nem kapható termék kikerül a kosárból, hibaüzenet |
+| `useKosarEllenorzes.test.jsx` | 4 | üres kosárnál nincs kérés, a kosár, a módok és a kuponkód elküldése, a nem kapható termék kikerül a kosárból, hibaüzenet |
 
 ### 8.5 E2E tesztek (`frontend/cypress/e2e/*.cy.js`)
 
-A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 felhasználó, 4 autó, 5 alkatrész, 1 telephely). Tesztfelhasználók: `admin@teszt.hu`, `ertekesito@teszt.hu`, `vasarlo@teszt.hu`, jelszó: `Teszt1234`.
+A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 felhasználó, 4 autó – ebből a Golf ára nemrég csökkent –, 5 alkatrész, 1 telephely, 1 kupon: `TESZT10`). Tesztfelhasználók: `admin@teszt.hu`, `ertekesito@teszt.hu`, `vasarlo@teszt.hu`, jelszó: `Teszt1234`.
 
 | Fájl | Tesztek | Mit tesztel |
 | --- | :---: | --- |
 | `bejelentkezes_teszt.cy.js` | 7 | belépés a menüből és visszairányítás, hibás jelszó, admin belépés, kijelentkezés, védett oldal; regisztráció e-mail-megerősítéssel, foglalt e-mail-cím |
-| `autok.cy.js` | 4 | kínálat és márkaszűrő, adatlap az illő alkatrészekkel, érdeklődés küldése, kedvencek |
-| `webshop.cy.js` | 7 | „Melyik autódhoz?” szűrés, kategória/akció/rendezés, termékoldal; kosár, rendelés utánvéttel és átutalással, elfogyott termék a pénztárban |
+| `autok.cy.js` | 5 | kínálat és márkaszűrő, adatlap az illő alkatrészekkel, árcsökkenés címke és régi ár, érdeklődés küldése, kedvencek és az árértesítő kapcsolója |
+| `webshop.cy.js` | 8 | „Melyik autódhoz?” szűrés, kategória/akció/rendezés, termékoldal; kosár, rendelés utánvéttel, kuponkóddal és átutalással, elfogyott termék a pénztárban |
 | `fizetes.cy.js` | 2 | kártyás fizetés sikeres és lejárt esete (Stripe visszajelzés szimulálásával) |
-| `admin.cy.js` | 6 | dashboard, rendeléskezelés e-mail értesítéssel, készlet és láthatóság, új termék; értékesítő és vásárló jogai |
+| `admin.cy.js` | 7 | dashboard, rendeléskezelés e-mail értesítéssel, készlet és láthatóság, kuponok létrehozása és kikapcsolása, új termék; értékesítő és vásárló jogai |
 | `mobil.cy.js` | 8 | mobil menü, kosár és pénztár telefon méreten, süti-tájékoztató |
-| `akadalymentesseg.cy.js` | 9 | axe-core ellenőrzés 30 oldalon / nézetben: nyilvános oldalak, webshop, kosár és pénztár, belépés, tartalmi oldalak, 404, mobil menü, fiók fülei, az admin összes füle és a szerkesztők |
+| `akadalymentesseg.cy.js` | 9 | axe-core ellenőrzés 32 oldalon / nézetben: nyilvános oldalak, webshop, kosár (kuponnal is) és pénztár, belépés, tartalmi oldalak, 404, mobil menü, fiók fülei, az admin összes füle és a szerkesztők |
 
 Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabály × oldal), mind javítva lett:
 
@@ -280,9 +308,9 @@ Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabál
 
 | Tesztcsomag | Tesztek | Sikeres | Sikertelen |
 | --- | :---: | :---: | :---: |
-| Backend (`npm test`): unit + integrációs | 86 | 84 | 2 (szándékos, T05 és T06) |
+| Backend (`npm test`): unit + integrációs | 105 | 103 | 2 (szándékos, T05 és T06) |
 | Frontend unit (`npm test`) | 53 | 53 | 0 |
-| E2E + akadálymentesség (`npm run e2e`) | 43 | 43 | 0 |
+| E2E + akadálymentesség (`npm run e2e`) | 46 | 46 | 0 |
 
 ### 8.7 A tesztek által megtalált hibák (példák)
 

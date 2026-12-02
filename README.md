@@ -2,8 +2,8 @@
 
 Használtautó-kereskedés weboldala tuning alkatrész webshoppal.
 
-- **Autókínálat:** szűrés, autó adatlap, kedvencek, összehasonlítás, mentett keresések e-mail értesítéssel, érdeklődés küldése.
-- **Webshop:** tuning alkatrészek „Melyik autódhoz?” szűréssel. Van kosár és pénztár, a fizetés lehet kártyás (Stripe), átutalásos, utánvétes vagy személyes. A rendelésekről automatikusan számla készül (Billingo).
+- **Autókínálat:** szűrés, autó adatlap, kedvencek, összehasonlítás, mentett keresések e-mail értesítéssel, érdeklődés küldése. Ha egy kedvenc autó ára csökken, a vevő e-mailt kap, a kártyán pedig „Árcsökkenés” címke és a régi ár látszik.
+- **Webshop:** tuning alkatrészek „Melyik autódhoz?” szűréssel. Van kosár, kuponkód és pénztár, a fizetés lehet kártyás (Stripe), átutalásos, utánvétes vagy személyes. A rendelésekről automatikusan számla készül (Billingo), ami PDF-ben le is tölthető.
 - **Kereskedői felület:** dashboard (bevétel, készlet, statisztika), hirdetések, rendelések, alkatrészek, érdeklődések, telephelyek és felhasználók kezelése. Két munkatársi szerepkör van: admin és értékesítő.
 
 ## Tartalom
@@ -148,7 +148,7 @@ A jogosultságok egy helyen vannak megadva: `backend/utils/jogosultsagok.js`. A 
 | Hirdetések és alkatrészek szerkesztése, rendelések kezelése | | ✔ | ✔ |
 | Törlés (hirdetés, alkatrész, érdeklődés) | | | ✔ |
 | Pénzügyi adatok (bevétel, eladási ár) | | | ✔ |
-| Telephelyek és felhasználók kezelése | | | ✔ |
+| Telephelyek, felhasználók és kuponok kezelése | | | ✔ |
 
 ## Fizetés, számlázás, automatikus takarítás
 
@@ -185,7 +185,22 @@ Lemondott rendelés számláját a rendszer sztornózza. Ha a számla nem kész�
 
 1. **API kulcs:** a Billingóban: Beállítások › API kulcsok › Új API kulcs (olvasás + írás). Ez kerül a `BILLINGO_API_KEY`-be.
 2. **Számlatömb azonosító:** a `GET https://api.billingo.hu/v3/document-blocks` kérésre (`X-API-KEY` fejléccel) visszaadott számlatömb `id`-ja kerül a `BILLINGO_BLOCK_ID`-be.
-3. **Próba:** élesítés előtt érdemes egy próbarendeléssel ellenőrizni.
+3. **Próba:** élesítés előtt érdemes egy próbarendeléssel ellenőrizni (a kuponos rendelést és a PDF letöltést is).
+
+**Számla letöltése:** a vevő a rendelés oldalán (a visszaigazoló e-mailben kapott linkkel), a munkatárs a Rendelések fülön töltheti le a számlát PDF-ben, sztornó esetén a sztornó számlát is. A PDF-et a backend a Billingótól kéri le, nálunk nincs eltárolva. Ha a Billingo még készíti, a letöltés pár másodperc múlva újrapróbálható.
+
+**Kuponkódok**
+
+A kuponokat az admin hozza létre a kereskedői felület Kuponok fülén. Egy kupon lehet százalékos (legfeljebb 90%) vagy fix összegű, és megadható hozzá minimális rendelési érték, érvényességi időszak és hogy hányszor használható fel. A vevő a kosárban válthatja be, egy rendeléshez egy kupon tartozik.
+
+- A kedvezmény csak a termékek árából jön le, a szállításból és a kezelési díjból nem. Az ingyenes szállítás határát a kedvezmény utáni összeg alapján számoljuk.
+- A felhasználások számát a backend rendelés leadásakor atomi művelettel növeli, így két egyszerre leadott rendelés sem lépheti túl a korlátot. Ha a rendelést lemondják, a kupon felhasználása visszajár.
+- Kártyás fizetésnél a kedvezmény egyszer használható Stripe kuponként kerül a fizetési oldalra, a számlán pedig negatív tételként jelenik meg.
+- Az E2E tesztadatokban van egy `TESZT10` kupon (10%).
+
+**Árcsökkenés-értesítő**
+
+Ha egy munkatárs csökkenti egy autó árát, a rendszer megjegyzi a korábbi árat, és 30 napig „Árcsökkenés” címkével és áthúzott régi árral mutatja az autót. Azok a vevők, akiknek az autó a kedvencei között van, e-mailt kapnak. Az értesítést a Fiók › Kedvencek fülön lehet kikapcsolni. Rejtett vagy eladott autónál nem megy ki e-mail, áremeléskor pedig a címke eltűnik.
 
 **Automatikus takarítás**
 
