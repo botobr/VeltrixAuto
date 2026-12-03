@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "node vitest-inditas.js run",
     "test:figyel": "node vitest-inditas.js",
+    "test:lefedettseg": "node vitest-inditas.js run --coverage",
     "preview": "vite preview",
     "e2e": "node cypress/inditas.js",
     "e2e:open": "node cypress/inditas.js --open"
@@ -25,6 +26,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "@vitest/coverage-v8": "^5.1.0",
     "axe-core": "4.14.1",
     "cypress": "^16.3.0",
     "eslint": "^10.13.0",

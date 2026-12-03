@@ -9,6 +9,7 @@
     "test": "node --test",
     "test:egyseg": "node --test tests/*.test.js",
     "test:integracio": "node --test \"tests/integracio/*.test.js\"",
+    "test:lefedettseg": "node --test --experimental-test-coverage --test-coverage-exclude=\"tests/**\" --test-coverage-exclude=\"node_modules/**\"",
     "admin": "node scripts/adminLetrehozasa.js",
     "alkatreszek": "node scripts/alkatreszekFeltoltese.js"
   },

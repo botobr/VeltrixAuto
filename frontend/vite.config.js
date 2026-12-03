@@ -74,6 +74,15 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom', // böngésző helyett (document, localStorage)
       include: ['src/**/*.test.{js,jsx}'],
       restoreMocks: true,
+      // kódlefedettség: npm run test:lefedettseg
+      // (csak a lib mappát mérjük, mert a unit tesztek azt tesztelik; a felületet a Cypress teszteli)
+      coverage: {
+        provider: 'v8',
+        include: ['src/lib/**/*.{js,jsx}'],
+        exclude: ['src/**/*.test.{js,jsx}'],
+        reporter: ['text', 'html'],
+        reportsDirectory: 'coverage',
+      },
     },
   }
 })

@@ -27,3 +27,6 @@ dist-ssr
 cypress/screenshots
 cypress/videos
 cypress/downloads
+
+# kódlefedettség jelentés (npm run test:lefedettseg)
+coverage
