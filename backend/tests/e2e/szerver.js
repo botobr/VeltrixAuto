@@ -98,6 +98,8 @@ const FELHASZNALOK = [
 
 // egyszerű kép (egy színes kör felirattal), hogy ne kelljen internetről képet tölteni
 const svg = (felirat, szin) => {
+    // az & jelet az SVG-ben (XML) le kell védeni, különben a kép nem jelenik meg (pl. K&N)
+    felirat = felirat.replace(/&/g, '&amp;');
     const kod = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600">'
         + '<rect width="800" height="600" fill="#f4f1e8"/>'
         + '<circle cx="400" cy="290" r="170" fill="' + szin + '"/>'
