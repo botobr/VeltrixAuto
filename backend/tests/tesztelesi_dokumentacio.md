@@ -285,6 +285,12 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 - admin: elutasítás és törlés; elutasított értékelés nem számít az átlagba
 - fiók törlésekor az értékelései is törlődnek, és az átlag újraszámolódik
 
+**`api-dokumentacio.test.js`** – API dokumentáció (Swagger) (új)
+
+- minden API végpont szerepel a `docs/openapi.js`-ben, és csak létező végpont van benne (a `routes` mappa fájljaiból gyűjti ki az útvonalakat)
+- minden végpontnak van összefoglalója és címkéje; a védetteknél van 401-es válasz
+- a Swagger oldal és a JSON leírás elérhető, saját CSP-vel; a többi útvonalon marad a szigorú CSP
+
 **`arcsokkenes.test.js`** – árcsökkenés-értesítő (új)
 
 - árcsökkenéskor a kedvencnek jelölők e-mailt kapnak, és a régi ár látszik
@@ -318,6 +324,7 @@ A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 fe
 | `autok.cy.js` | 5 | kínálat és márkaszűrő, adatlap az illő alkatrészekkel, árcsökkenés címke és régi ár, érdeklődés küldése, kedvencek és az árértesítő kapcsolója |
 | `webshop.cy.js` | 8 | „Melyik autódhoz?” szűrés, kategória/akció/rendezés, termékoldal; kosár, rendelés utánvéttel, kuponkóddal és átutalással, elfogyott termék a pénztárban |
 | `ertekelesek.cy.js` | 4 | „Értesíts, ha újra kapható” feliratkozás és e-mail a készlet feltöltésekor; értékelés a kártyán és a termékoldalon; vásárló értékel, admin jóváhagyja; elutasított értékelés nem jelenik meg |
+| `api-dokumentacio.cy.js` | 1 | a Swagger oldal betölt; bejelentkezés nélkül a profil 401, a Swagger oldalon belépve 200 (a végpontok kipróbálhatók) |
 | `fizetes.cy.js` | 2 | kártyás fizetés sikeres és lejárt esete (Stripe visszajelzés szimulálásával) |
 | `admin.cy.js` | 7 | dashboard, rendeléskezelés e-mail értesítéssel, készlet és láthatóság, kuponok létrehozása és kikapcsolása, új termék; értékesítő és vásárló jogai |
 | `mobil.cy.js` | 8 | mobil menü, kosár és pénztár telefon méreten, süti-tájékoztató |
@@ -334,9 +341,9 @@ Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabál
 
 | Tesztcsomag | Tesztek | Sikeres | Sikertelen |
 | --- | :---: | :---: | :---: |
-| Backend (`npm test`): unit + integrációs | 121 | 119 | 2 (szándékos, T05 és T06) |
+| Backend (`npm test`): unit + integrációs | 124 | 122 | 2 (szándékos, T05 és T06) |
 | Frontend unit (`npm test`) | 54 | 54 | 0 |
-| E2E + akadálymentesség (`npm run e2e`) | 50 | 50 | 0 |
+| E2E + akadálymentesség (`npm run e2e`) | 51 | 51 | 0 |
 
 ### 8.7 A tesztek által megtalált hibák (példák)
 

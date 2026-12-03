@@ -13,10 +13,11 @@ Használtautó-kereskedés weboldala tuning alkatrész webshoppal.
 3. [Telepítés és indítás](#telepítés-és-indítás)
 4. [Környezeti változók (.env)](#környezeti-változók-env)
 5. [Hasznos parancsok](#hasznos-parancsok)
-6. [Tesztek](#tesztek)
-7. [Szerepkörök és jogosultságok](#szerepkörök-és-jogosultságok)
-8. [Fizetés, számlázás, automatikus takarítás](#fizetés-számlázás-automatikus-takarítás)
-9. [Élesítés](#élesítés)
+6. [API dokumentáció (Swagger)](#api-dokumentáció-swagger)
+7. [Tesztek](#tesztek)
+8. [Szerepkörök és jogosultságok](#szerepkörök-és-jogosultságok)
+9. [Fizetés, számlázás, automatikus takarítás](#fizetés-számlázás-automatikus-takarítás)
+10. [Élesítés](#élesítés)
 
 ## Technológiák
 
@@ -38,8 +39,9 @@ Veltrix/
 ├── backend/
 │   ├── app.js               az Express alkalmazás (útvonalak, biztonsági fejlécek, munkamenet)
 │   ├── server.js            indítás: adatbázis, szerver, időzített takarítás
-│   ├── models/              Mongoose modellek (Auto, Alkatresz, Rendeles, Felhasznalo, Telephely, Erdeklodes)
+│   ├── models/              Mongoose modellek (Auto, Alkatresz, Rendeles, Felhasznalo, Telephely, Erdeklodes, Kupon, Ertekeles, KeszletErtesites)
 │   ├── routes/              API útvonalak (/api/...)
+│   ├── docs/                API dokumentáció (OpenAPI leírás a Swagger oldalhoz)
 │   ├── middlewares/         bejelentkezés és jogosultság ellenőrzése
 │   ├── utils/               üzleti logika (dashboard, webshop, fizetés, számlázás, e-mail, takarítás…)
 │   ├── scripts/             admin létrehozása, minta-alkatrészek feltöltése
@@ -99,6 +101,7 @@ A backend a `backend/.env` fájlt olvassa (minta: `backend/.env.example`). A `.e
 | `BANKSZAMLASZAM`, `BANKSZAMLA_KEDVEZMENYEZETT` | nem | az előre utalás adatai a visszaigazolásban |
 | `BILLINGO_API_KEY`, `BILLINGO_BLOCK_ID` | nem | automatikus számlázás. Ha üres, a számlát kézzel kell kiállítani. |
 | `TAKARITAS` | nem | `ki` esetén nem fut az automatikus rendelés-takarítás (lásd lent) |
+| `API_DOKUMENTACIO` | nem | élesben `be` esetén elérhető a Swagger oldal (fejlesztéskor mindig elérhető) |
 
 A frontendnek egy változója van, a `VITE_API_URL` (alapból `http://localhost:3600/api`). Ezt a `frontend/.env` fájlban lehet megadni. Ugyanitt adható meg a `VITE_FACEBOOK_APP_ID` is, ami a Messenger megosztáshoz kell, és nem kötelező.
 
@@ -116,6 +119,16 @@ A frontendnek egy változója van, a `VITE_API_URL` (alapból `http://localhost:
 | frontend | `npm run lint` | ESLint |
 | frontend | `npm test` | Vitest unit tesztek (`npm run test:figyel`: mentéskor újrafut) |
 | frontend | `npm run e2e` | Cypress E2E és akadálymentességi tesztek (lásd lent) |
+
+## API dokumentáció (Swagger)
+
+A backend összes végpontja (74) böngészőben megnézhető és kipróbálható: **http://localhost:3600/api-docs** (a backend futása közben). A leírás JSON-ban is letölthető: `/api-docs/openapi.json`.
+
+- **Kipróbálás:** egy végpontnál a „Try it out”, majd az „Execute” gomb. A védett végpontokhoz előbb a `POST /api/auth/bejelentkezes` végponttal kell belépni ugyanígy, utána a böngésző a munkamenet sütit a többi kérésnél is elküldi.
+- **Vigyázat:** a kipróbált kérések valódiak, abba az adatbázisba írnak, ami a `.env`-ben be van állítva.
+- Minden végpontnál látszik, milyen jogosultság kell hozzá (a `jogosultsagok.js` alapján), és milyen hibakódokat adhat.
+- A leírás a `backend/docs/openapi.js` fájlban van. **Új végpontnál ezt is bővíteni kell:** az `api-dokumentacio.test.js` teszt elbukik, ha egy útvonal hiányzik belőle.
+- Élesben (`NODE_ENV=production`) alapból ki van kapcsolva, az `API_DOKUMENTACIO=be` kapcsolja be.
 
 ## Tesztek
 

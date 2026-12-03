@@ -16,6 +16,8 @@ const alkatreszRoutes = require('./routes/alkatreszRoutes');
 const rendelesRoutes = require('./routes/rendelesRoutes');
 const kuponRoutes = require('./routes/kuponRoutes');
 const ertekelesRoutes = require('./routes/ertekelesRoutes');
+const swaggerUi = require('swagger-ui-express');
+const { apiLeiras } = require('./docs/openapi');
 
 const { fizetesWebhook } = rendelesRoutes;
 
@@ -47,6 +49,19 @@ const hibakezelo = (error, req, res, next) => {
     }
     console.error(error);
     return res.status(500).json({ hiba: 'Hiba: ' + error.message });
+};
+
+// A Swagger oldalnak saját CSP kell (a saját szkriptjeit és stílusát be kell tölteni),
+// a többi oldalon marad a szigorú, ami semmit nem enged.
+const dokumentacioCsp = (req, res, next) => {
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        + "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    next();
+};
+
+// Fejlesztéskor mindig van API dokumentáció, élesben csak ha API_DOKUMENTACIO=be
+const vanDokumentacio = () => {
+    return process.env.NODE_ENV !== 'production' || process.env.API_DOKUMENTACIO === 'be';
 };
 
 const appLetrehozasa = ({ munkamenetTarolo } = {}) => {
@@ -94,6 +109,17 @@ const appLetrehozasa = ({ munkamenetTarolo } = {}) => {
     }));
 
     app.get('/api/health', (req, res) => res.status(200).json({ status: 'ok' }));
+
+    // API dokumentáció: http://localhost:3600/api-docs (a leírás JSON-ban: /api-docs/openapi.json)
+    if (vanDokumentacio()) {
+        const leiras = apiLeiras();
+        app.get('/api-docs/openapi.json', (req, res) => res.status(200).json(leiras));
+        app.use('/api-docs', dokumentacioCsp, swaggerUi.serve, swaggerUi.setup(leiras, {
+            customSiteTitle: 'Veltrix API dokumentáció',
+            swaggerOptions: { validatorUrl: null, persistAuthorization: true, tryItOutEnabled: false },
+        }));
+    }
+
     app.use('/api/auth', authRoutes);
     app.use('/api', autoRoutes);
     app.use('/api', felhasznaloRoutes);
