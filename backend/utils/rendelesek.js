@@ -38,6 +38,51 @@ const tetelekSzoveg = (rendeles) => {
     return sorok.join('\n');
 };
 
+// a választható futárszolgálatok
+const FUTAROK = ['GLS', 'MPL (Magyar Posta)', 'DPD', 'Foxpost', 'Express One', 'Sameday', 'Egyéb'];
+const CSOMAGSZAM_MINTA = /^[A-Za-z0-9-]{4,40}$/;
+
+// a csomagkövetés adatainak ellenőrzése (amit az admin megad)
+const csomagkovetesEllenorzese = (nyers) => {
+    const adat = nyers || {};
+    const hibak = [];
+
+    let futar = '';
+    if (typeof adat.futar === 'string') {
+        futar = adat.futar.trim();
+    }
+    if (!FUTAROK.includes(futar)) {
+        hibak.push('Válassz futárszolgálatot.');
+    }
+
+    let csomagszam = '';
+    if (typeof adat.csomagszam === 'string') {
+        csomagszam = adat.csomagszam.replace(/\s/g, '');
+    }
+    if (!CSOMAGSZAM_MINTA.test(csomagszam)) {
+        hibak.push('A csomagszám 4–40 karakter lehet (betű, szám, kötőjel).');
+    }
+
+    // a követési link nem kötelező, de ha van, csak https:// cím lehet (pl. javascript: link ne kerülhessen a vevő elé)
+    let link = '';
+    if (typeof adat.link === 'string') {
+        link = adat.link.trim();
+    }
+    if (link) {
+        let jo = false;
+        try {
+            jo = new URL(link).protocol === 'https:' && link.length <= 500;
+        } catch {
+            jo = false;
+        }
+        if (!jo) {
+            hibak.push('A követési link https:// kezdetű webcím legyen.');
+        }
+    }
+
+    return { adatok: { futar: futar, csomagszam: csomagszam, link: link }, hibak: hibak };
+};
+
 const atutalasiInfo = (rendeles) => {
     if (!process.env.BANKSZAMLASZAM) {
         return 'Az utalási adatokat külön e-mailben küldjük el.';
@@ -61,6 +106,14 @@ const vevoErtesites = (rendeles, kulcs, targy, bevezeto) => {
         'Szállítás: ' + SZALLITASI_MODOK[rendeles.szallitas.mod].nev,
         'Fizetés: ' + FIZETESI_MODOK[rendeles.fizetes.mod].nev,
     ];
+    // ha már van csomagszám, azt is beleírjuk
+    const kovetes = rendeles.szallitas.kovetes;
+    if (kovetes && kovetes.csomagszam) {
+        sorok.push('Csomagszám: ' + kovetes.csomagszam + ' (' + kovetes.futar + ')');
+        if (kovetes.link) {
+            sorok.push('Csomagkövetés: ' + kovetes.link);
+        }
+    }
     // átutalásnál beleírjuk az utalási adatokat is
     if (rendeles.fizetes.mod === 'atutalas' && rendeles.fizetes.statusz === 'fuggo' && rendeles.statusz !== 'lemondva') {
         sorok.push('');
@@ -254,6 +307,8 @@ const lemondasSzovege = (rendeles, ok) => {
 };
 
 module.exports = {
+    FUTAROK,
+    csomagkovetesEllenorzese,
     ft,
     esemeny,
     vevoErtesites,

@@ -44,6 +44,40 @@ describe('Admin', () => {
         });
     });
 
+    it('csomagkövetés: a csomagszám bekerül a vevő levelébe és a rendelés oldalára', function () {
+        rendelesLeadasa(this.adatok.alkatreszek.szuro).its('body').as('rendeles');
+        cy.bejelentkezes('admin');
+        cy.visit('/admin?lap=rendelesek');
+        cy.get('.rendeles-muveletek').contains('label', 'Státusz').find('select').select('feldolgozas');
+        cy.get('.rendeles-kartya .rendeles-statusz').should('contain', 'Összekészítés alatt');
+
+        cy.get('.csomagkovetes-urlap').within(() => {
+            cy.mezo('Futárszolgálat').select('GLS');
+            cy.mezo('Csomagszám').type('12345678901');
+            cy.mezo('Követési link').type('https://pelda.hu/kovetes/12345678901');
+            cy.contains('button', 'Csomagszám mentése').click();
+        });
+        cy.get('.rendeles-adatok').should('contain', 'GLS · 12345678901');
+
+        // feladáskor a levélben már benne van
+        cy.get('.rendeles-muveletek').contains('label', 'Státusz').find('select').select('feladva');
+        cy.get('.rendeles-kartya .rendeles-statusz').should('contain', 'Feladva');
+        cy.levelek().then((levelek) => {
+            const level = levelek.find((l) => l.targy.startsWith('Rendelésed úton van'));
+            expect(level.szoveg).to.include('Csomagszám: 12345678901 (GLS)');
+            expect(level.szoveg).to.include('Csomagkövetés: https://pelda.hu/kovetes/12345678901');
+        });
+
+        // a vevő a rendelés oldalán látja
+        cy.clearCookies();
+        cy.get('@rendeles').then((r) => {
+            cy.visit('/rendeles/' + encodeURIComponent(r.rendelesSzam) + '?kulcs=' + r.kulcs);
+        });
+        cy.get('.rendeles-csomagkovetes').should('contain', 'GLS').and('contain', '12345678901');
+        cy.get('.rendeles-csomagkovetes a').should('have.attr', 'href', 'https://pelda.hu/kovetes/12345678901')
+            .and('have.attr', 'rel', 'noopener noreferrer');
+    });
+
     it('alkatrészek: készlet módosítása a listában, rejtett termék eltűnik a webshopból', () => {
         cy.bejelentkezes('admin');
         cy.visit('/admin?lap=alkatreszek');

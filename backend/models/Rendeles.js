@@ -12,6 +12,17 @@ const cimSchema = new mongoose.Schema(
     { _id: false },
 );
 
+// csomagkövetés: a futárcég, a csomagszám és (ha van) a futártól kapott követési link
+const kovetesSchema = new mongoose.Schema(
+    {
+        futar: { type: String, required: true, trim: true, maxlength: 40 },
+        csomagszam: { type: String, required: true, trim: true, maxlength: 40 },
+        link: { type: String, trim: true, maxlength: 500, default: '' },
+        ekkor: { type: Date, default: Date.now },
+    },
+    { _id: false },
+);
+
 // a tétel adatait elmentjük a rendeléskor, így ha később változik a termék ára, a rendelés nem változik
 const tetelSchema = new mongoose.Schema(
     {
@@ -50,6 +61,7 @@ const rendelesSchema = new mongoose.Schema(
             mod: { type: String, required: true, enum: Object.keys(SZALLITASI_MODOK) },
             cim: { type: cimSchema, default: null },
             telephely: { type: mongoose.Schema.Types.ObjectId, ref: 'telephely', default: null },
+            kovetes: { type: kovetesSchema, default: null },
         },
         szamlazasiCim: { type: cimSchema, required: true },
 

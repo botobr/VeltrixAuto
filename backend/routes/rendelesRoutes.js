@@ -8,7 +8,7 @@ const { bejelentkezesSzukseges, jogSzukseges } = require('../middlewares/authMid
 const fizetes = require('../utils/fizetes');
 const szamlazas = require('../utils/szamlazas');
 const {
-    boltErtesites, esemeny, fizetveJelolese, lemondas, lemondasSzovege, szamlaKeszitese, vevoErtesites,
+    boltErtesites, csomagkovetesEllenorzese, esemeny, fizetveJelolese, lemondas, lemondasSzovege, szamlaKeszitese, vevoErtesites,
 } = require('../utils/rendelesek');
 const { ujraKaphatoErtesites } = require('../utils/keszletErtesitesek');
 const korlatozo = require('../utils/rateLimit');
@@ -715,6 +715,31 @@ router.patch('/admin/rendelesek/:id', jogSzukseges('rendelesKezeles'), async (re
         lettFizetve = true;
     }
 
+    // csomagkövetés megadása vagy törlése (csak futáros szállításnál)
+    let kovetesValtozott = false;
+    if (adatok.csomagkovetes !== undefined) {
+        if (rendeles.szallitas.mod !== 'futar') {
+            return res.status(400).json({ hiba: 'Csomagszám csak futáros szállításnál adható meg.' });
+        }
+        if (rendeles.statusz === 'lemondva') {
+            return res.status(409).json({ hiba: 'Lemondott rendeléshez nem adható meg csomagszám.' });
+        }
+        const regi = rendeles.szallitas.kovetes;
+        if (adatok.csomagkovetes === null) {
+            rendeles.szallitas.kovetes = null;
+        } else {
+            const { adatok: kovetes, hibak } = csomagkovetesEllenorzese(adatok.csomagkovetes);
+            if (hibak.length > 0) {
+                return res.status(400).json({ hiba: hibak[0], hibak: hibak });
+            }
+            // csak akkor írunk a vevőnek, ha tényleg változott a csomagszám vagy a link
+            if (!regi || regi.csomagszam !== kovetes.csomagszam || regi.link !== kovetes.link) {
+                kovetesValtozott = true;
+            }
+            rendeles.szallitas.kovetes = { ...kovetes, ekkor: new Date() };
+        }
+    }
+
     // státusz váltás
     let ertesitesTargy = null;
     let ertesitesSzoveg = null;
@@ -772,6 +797,9 @@ router.patch('/admin/rendelesek/:id', jogSzukseges('rendelesKezeles'), async (re
     await rendeles.save();
     if (ertesitesTargy) {
         vevoErtesites(rendeles, rendeles.hozzaferesKulcs, ertesitesTargy, ertesitesSzoveg);
+    } else if (kovetesValtozott && rendeles.statusz === 'feladva') {
+        // a csomag már úton van, és most kapott (új) csomagszámot
+        vevoErtesites(rendeles, rendeles.hozzaferesKulcs, 'Csomagkövetés', 'Megadtuk a csomagod követési adatait, a futárcég oldalán nyomon követheted.');
     }
     if (lettFizetve) {
         await szamlaKeszitese(rendeles);

@@ -935,6 +935,22 @@
     min-height: 40px;
 }
 
+.csomagkovetes-urlap {
+    border: 1px solid var(--vonal);
+    border-radius: var(--r-kicsi);
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+}
+
+.csomagkovetes-cim {
+    align-items: center;
+    display: flex;
+    font-weight: 700;
+    gap: 8px;
+    margin: 0;
+}
+
 .rendeles-megjegyzes textarea.bemenet {
     font-size: 0.86rem;
 }

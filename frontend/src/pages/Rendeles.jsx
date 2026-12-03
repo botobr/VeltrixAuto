@@ -217,6 +217,17 @@ const Rendeles = () => {
                         <dl className="adatlap">
                             <div><dt>Szállítás</dt><dd>{r.szallitasNev}</dd></div>
                             {r.szallitas.cim && <div><dt>Szállítási cím</dt><dd>{cimSor(r.szallitas.cim)}</dd></div>}
+                            {r.szallitas.kovetes && (
+                                <div className="rendeles-csomagkovetes">
+                                    <dt>Csomagkövetés</dt>
+                                    <dd>
+                                        {r.szallitas.kovetes.futar} · csomagszám: <strong>{r.szallitas.kovetes.csomagszam}</strong>
+                                        {r.szallitas.kovetes.link && (
+                                            <> – <a href={r.szallitas.kovetes.link} target="_blank" rel="noopener noreferrer">csomag követése (új lapon)</a></>
+                                        )}
+                                    </dd>
+                                </div>
+                            )}
                             {r.szallitas.telephely && <div><dt>Átvételi hely</dt><dd>{r.szallitas.telephely.nev}, {cimSor(r.szallitas.telephely)}</dd></div>}
                             <div><dt>Fizetés</dt><dd>{r.fizetesNev}{r.fizetes.statusz === 'fizetve' && ' · kifizetve'}</dd></div>
                             <div><dt>Számlázási cím</dt><dd>{cimSor(r.szamlazasiCim)}</dd></div>

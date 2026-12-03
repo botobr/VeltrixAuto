@@ -39,6 +39,9 @@ export const ft = (ertek) => {
     return szamFormatum.format(Math.round(ertek || 0)) + ' Ft';
 };
 
+// a választható futárszolgálatok (ugyanaz, mint a backendben)
+export const FUTAROK = ['GLS', 'MPL (Magyar Posta)', 'DPD', 'Foxpost', 'Express One', 'Sameday', 'Egyéb'];
+
 // értékelések átlaga magyarosan, tizedesvesszővel (4.5 -> "4,5")
 export const atlagSzoveg = (atlag) => {
     return String(atlag).replace('.', ',');

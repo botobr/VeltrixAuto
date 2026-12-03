@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Ikon from '../../components/Ikon';
 import { API_URL, apiKeres } from '../../lib/api';
 import { formatDatumIdo, kepMeret } from '../../lib/auto';
-import { RENDELES_STATUSZOK, ft } from '../../lib/webshop';
+import { FUTAROK, RENDELES_STATUSZOK, ft } from '../../lib/webshop';
 import '../Webshop.css';
 
 // a szűrő gombok: [státusz, felirat] ('' = mind, 'nyitott' = ami még nincs lezárva)
@@ -40,6 +40,59 @@ const cimSor = (cim) => {
         reszek.push(cim.cim);
     }
     return reszek.join(', ');
+};
+
+// csomagkövetés megadása (futáros szállításnál)
+const CsomagkovetesUrlap = ({ rendeles, foglalt, onModositas }) => {
+    const kovetes = rendeles.szallitas.kovetes;
+    const [futar, setFutar] = useState(kovetes ? kovetes.futar : FUTAROK[0]);
+    const [csomagszam, setCsomagszam] = useState(kovetes ? kovetes.csomagszam : '');
+    const [link, setLink] = useState(kovetes ? kovetes.link : '');
+
+    const mentes = (event) => {
+        event.preventDefault();
+        onModositas(rendeles, { csomagkovetes: { futar: futar, csomagszam: csomagszam, link: link } });
+    };
+
+    let segitseg = 'Feladás után a vevő e-mailben megkapja.';
+    if (rendeles.statusz === 'feladva') {
+        segitseg = 'Mentéskor a vevő e-mailt kap a csomagszámról.';
+    }
+
+    return (
+        <form className="csomagkovetes-urlap" onSubmit={mentes}>
+            <p className="csomagkovetes-cim"><Ikon nev="csomag" meret={15} /> Csomagkövetés</p>
+            <label className="mezo">
+                <span>Futárszolgálat</span>
+                <select className="bemenet" value={futar} onChange={(e) => setFutar(e.target.value)}>
+                    {FUTAROK.map((nev) => <option key={nev} value={nev}>{nev}</option>)}
+                </select>
+            </label>
+            <label className="mezo">
+                <span>Csomagszám</span>
+                <input className="bemenet" required maxLength={40} value={csomagszam} onChange={(e) => setCsomagszam(e.target.value)} />
+            </label>
+            <label className="mezo">
+                <span>Követési link <small>(a futár leveléből, nem kötelező)</small></span>
+                <input className="bemenet" type="url" maxLength={500} placeholder="https://…" value={link} onChange={(e) => setLink(e.target.value)} />
+            </label>
+            <p className="admin-sugo">{segitseg}</p>
+            <button className="gomb gomb-uveg gomb-kicsi" type="submit" disabled={foglalt || !csomagszam.trim()}>Csomagszám mentése</button>
+        </form>
+    );
+};
+
+// a csomagkövetés egy sorban (futár, szám és a link)
+const CsomagkovetesSor = ({ kovetes }) => {
+    return (
+        <div>
+            <dt>Csomagkövetés</dt>
+            <dd>
+                {kovetes.futar} · {kovetes.csomagszam}
+                {kovetes.link && <> · <a href={kovetes.link} target="_blank" rel="noopener noreferrer">követés <Ikon nev="link" meret={12} /></a></>}
+            </dd>
+        </div>
+    );
 };
 
 // a számla adatai a rendelésnél (szám, sztornó, vagy a hiba és egy újrapróbálás gomb)
@@ -156,6 +209,7 @@ const RendelesKartya = ({ rendeles: r, kovetkezo, onModositas, foglalt }) => {
                             <div><dt>Vevő</dt><dd>{r.vevo.nev} · <a href={'mailto:' + r.vevo.email}>{r.vevo.email}</a> · <a href={'tel:' + r.vevo.telefon}>{r.vevo.telefon}</a></dd></div>
                             {r.szallitas.cim && <div><dt>Szállítási cím</dt><dd>{cimSor(r.szallitas.cim)}</dd></div>}
                             {r.szallitas.telephely && <div><dt>Átvétel</dt><dd>{r.szallitas.telephely.nev} ({r.szallitas.telephely.varos})</dd></div>}
+                            {r.szallitas.kovetes && <CsomagkovetesSor kovetes={r.szallitas.kovetes} />}
                             <div><dt>Számlázás</dt><dd>{cimSor(r.szamlazasiCim)}</dd></div>
                             <SzamlaSor rendeles={r} foglalt={foglalt} onModositas={onModositas} />
                             {r.fizetes.visszaterites && r.fizetes.visszaterites.id && (
@@ -188,6 +242,12 @@ const RendelesKartya = ({ rendeles: r, kovetkezo, onModositas, foglalt }) => {
                                     {valaszthato.map((statusz) => <option key={statusz} value={statusz}>{RENDELES_STATUSZOK[statusz]}</option>)}
                                 </select>
                             </label>
+                        )}
+                        {r.szallitas.mod === 'futar' && !lezart && (
+                            <CsomagkovetesUrlap
+                                key={r.szallitas.kovetes ? r.szallitas.kovetes.csomagszam : 'uj'}
+                                rendeles={r} foglalt={foglalt} onModositas={onModositas}
+                            />
                         )}
                         <label className="mezo rendeles-megjegyzes">
                             <span>Belső megjegyzés (a vevő nem látja)</span>

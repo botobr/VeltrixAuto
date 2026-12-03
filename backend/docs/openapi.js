@@ -3,6 +3,7 @@
 // hogy minden útvonal benne van-e.
 const { JOGOK } = require('../utils/jogosultsagok');
 const { KATEGORIAK, RENDELES_STATUSZOK, SZALLITASI_MODOK, FIZETESI_MODOK } = require('../utils/webshop');
+const { FUTAROK } = require('../utils/rendelesek');
 
 // ---------- Segédfüggvények, hogy ne kelljen mindent sokszor leírni ----------
 
@@ -409,11 +410,17 @@ p['/api/admin/rendelesek'] = {
 p['/api/admin/rendelesek/{id}'] = {
     patch: vegpont({
         cimke: RENDELES, osszefoglalo: 'Rendelés kezelése: státusz, fizetés rögzítése, számla, megjegyzés', jog: 'rendelesKezeles',
-        leiras: 'Lemondáskor a készlet visszakerül, kártyás fizetésnél a Stripe visszatéríti az összeget, a számlát sztornózzuk.',
+        leiras: 'Lemondáskor a készlet visszakerül, kártyás fizetésnél a Stripe visszatéríti az összeget, a számlát sztornózzuk. '
+            + 'Csomagkövetés csak futáros szállításnál adható meg (null: törlés); feladott rendelésnél a vevő e-mailt kap róla.',
         parameterek: [ID('A rendelés')],
         keresTorzs: torzs(objektum({
             statusz: felsorolas(Object.keys(RENDELES_STATUSZOK), 'Új státusz'), megjegyzes: szoveg('Megjegyzés a státuszváltáshoz'),
             fizetve: logikai('Átutalás megérkezett'), szamla: logikai('Számla kiállításának újrapróbálása'), belsoMegjegyzes: szoveg('Belső megjegyzés'),
+            csomagkovetes: objektum({
+                futar: felsorolas(FUTAROK, 'Futárszolgálat'),
+                csomagszam: szoveg('Csomagszám (4–40 karakter: betű, szám, kötőjel)', '12345678901'),
+                link: szoveg('A futártól kapott követési link (nem kötelező, csak https://)'),
+            }, ['futar', 'csomagszam']),
         })),
         hibak: [400, 404, 409, 502],
     }),
