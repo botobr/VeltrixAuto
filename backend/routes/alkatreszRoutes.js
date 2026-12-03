@@ -2,13 +2,19 @@ const express = require('express');
 const mongoose = require('mongoose');
 const AlkatreszModel = require('../models/Alkatresz');
 const AutoModel = require('../models/Auto');
+const ErtekelesModel = require('../models/Ertekeles');
+const KeszletErtesitesModel = require('../models/KeszletErtesites');
 const { jogSzukseges, munkamenetJoga } = require('../middlewares/authMiddleware');
 const { kepekTorlese } = require('../utils/cloudinary');
+const { emailTisztitasa, ujraKaphatoErtesites } = require('../utils/keszletErtesitesek');
+const korlatozo = require('../utils/rateLimit');
 const { masholHasznalt } = require('../utils/kepek');
 const { alkatreszSlug, idSlugbol } = require('../utils/slug');
 const { ALACSONY_KESZLET, KATEGORIAK, alkatreszEllenorzese, gyorsModositasEllenorzese } = require('../utils/webshop');
 
 const router = express.Router();
+
+const ertesitesLimit = korlatozo({ ablakMs: 60 * 60 * 1000, max: 20, uzenet: 'Túl sok kérés. Próbáld újra később.' });
 
 const RENDEZESEK = {
     ujElol: { kiemelt: -1, createdAt: -1, _id: -1 },
@@ -360,6 +366,34 @@ router.get('/alkatreszek/:slug', async (req, res) => {
     });
 });
 
+// "Értesíts, ha újra kapható": feliratkozás egy elfogyott termékre
+router.post('/alkatreszek/:id/ertesites', ertesitesLimit, async (req, res) => {
+    const id = idSlugbol(req.params.id);
+    let alkatresz = null;
+    if (id) {
+        alkatresz = await AlkatreszModel.findOne({ _id: id, lathato: true }).select('nev keszlet');
+    }
+    if (!alkatresz) {
+        return res.status(404).json({ hiba: 'A termék nem található!' });
+    }
+    if (alkatresz.keszlet > 0) {
+        return res.status(409).json({ hiba: 'A termék jelenleg is kapható, most is megrendelheted.' });
+    }
+
+    const email = emailTisztitasa(req.body ? req.body.email : null);
+    if (!email) {
+        return res.status(400).json({ hiba: 'Adj meg egy érvényes e-mail címet.' });
+    }
+
+    // ha már feliratkozott, akkor sem adunk hibát (és nem is mentjük kétszer)
+    await KeszletErtesitesModel.updateOne(
+        { alkatresz: alkatresz._id, email: email },
+        { $setOnInsert: { alkatresz: alkatresz._id, email: email } },
+        { upsert: true },
+    );
+    return res.status(200).json({ uzenet: 'Rendben! Írunk a(z) ' + email + ' címre, amint a termék újra kapható.' });
+});
+
 // ---------- Admin ----------
 
 // ha az id nem érvényes MongoDB id, egyből 404
@@ -478,6 +512,9 @@ router.put('/admin/alkatreszek/:id', jogSzukseges('alkatreszSzerkesztes'), erven
     const torlendok = regiKepek.filter((publicId) => !megmaradtKepek.includes(publicId));
     await kepekTorlese(torlendok);
 
+    // ha újra van készlet, szólunk azoknak, akik kérték (a háttérben)
+    ujraKaphatoErtesites([alkatresz._id]);
+
     return res.status(200).json({ uzenet: 'Termék mentve.', alkatresz: alkatreszValasz(alkatresz, { belso: true }) });
 });
 
@@ -498,6 +535,7 @@ router.patch('/admin/alkatreszek/:id', jogSzukseges('alkatreszSzerkesztes'), erv
         return hibasValasz(res, ['Az akciós árnak kisebbnek kell lennie a normál árnál.']);
     }
     await alkatresz.save();
+    ujraKaphatoErtesites([alkatresz._id]);
     return res.status(200).json({ alkatresz: alkatreszValasz(alkatresz, { belso: true }) });
 });
 
@@ -509,6 +547,9 @@ router.delete('/admin/alkatreszek/:id', jogSzukseges('alkatreszTorles'), ervenye
     }
     // a régi rendelésekben benne van a termék neve, ára és képe, így azok nem romlanak el
     await kepekTorlese(alkatresz.kepek.map((kep) => kep.publicId));
+    // a termék értékelései és a rá várók listája is törlődik
+    await ErtekelesModel.deleteMany({ alkatresz: alkatresz._id });
+    await KeszletErtesitesModel.deleteMany({ alkatresz: alkatresz._id });
     return res.status(200).json({ uzenet: 'Termék törölve.' });
 });
 

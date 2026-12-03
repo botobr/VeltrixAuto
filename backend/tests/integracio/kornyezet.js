@@ -71,6 +71,7 @@ email.emailKuldes = async ({ cimzett, targy, szoveg }) => {
 };
 
 const appLetrehozasa = require('../../app');
+const { korlatokTorlese } = require('../../utils/rateLimit');
 const AlkatreszModel = require('../../models/Alkatresz');
 const FelhasznaloModel = require('../../models/Felhasznalo');
 const AutoModel = require('../../models/Auto');
@@ -113,6 +114,8 @@ const leallitas = async () => {
 const uritas = async () => {
     toroltKepek.length = 0;
     levelek.length = 0;
+    // a kéréskorlátozók számlálói is nullázódnak, hogy a tesztek ne zavarják egymást
+    korlatokTorlese();
     for (const gyujtemeny of Object.values(mongoose.connection.collections)) {
         await gyujtemeny.deleteMany({});
     }

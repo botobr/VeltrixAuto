@@ -3,7 +3,7 @@
 Használtautó-kereskedés weboldala tuning alkatrész webshoppal.
 
 - **Autókínálat:** szűrés, autó adatlap, kedvencek, összehasonlítás, mentett keresések e-mail értesítéssel, érdeklődés küldése. Ha egy kedvenc autó ára csökken, a vevő e-mailt kap, a kártyán pedig „Árcsökkenés” címke és a régi ár látszik.
-- **Webshop:** tuning alkatrészek „Melyik autódhoz?” szűréssel. Van kosár, kuponkód és pénztár, a fizetés lehet kártyás (Stripe), átutalásos, utánvétes vagy személyes. A rendelésekről automatikusan számla készül (Billingo), ami PDF-ben le is tölthető.
+- **Webshop:** tuning alkatrészek „Melyik autódhoz?” szűréssel, vásárlói értékelésekkel és „Értesíts, ha újra kapható” funkcióval. Van kosár, kuponkód és pénztár, a fizetés lehet kártyás (Stripe), átutalásos, utánvétes vagy személyes. A rendelésekről automatikusan számla készül (Billingo), ami PDF-ben le is tölthető.
 - **Kereskedői felület:** dashboard (bevétel, készlet, statisztika), hirdetések, rendelések, alkatrészek, érdeklődések, telephelyek és felhasználók kezelése. Két munkatársi szerepkör van: admin és értékesítő.
 
 ## Tartalom
@@ -148,7 +148,7 @@ A jogosultságok egy helyen vannak megadva: `backend/utils/jogosultsagok.js`. A 
 | Hirdetések és alkatrészek szerkesztése, rendelések kezelése | | ✔ | ✔ |
 | Törlés (hirdetés, alkatrész, érdeklődés) | | | ✔ |
 | Pénzügyi adatok (bevétel, eladási ár) | | | ✔ |
-| Telephelyek, felhasználók és kuponok kezelése | | | ✔ |
+| Telephelyek, felhasználók, kuponok kezelése, értékelések jóváhagyása | | | ✔ |
 
 ## Fizetés, számlázás, automatikus takarítás
 
@@ -197,6 +197,17 @@ A kuponokat az admin hozza létre a kereskedői felület Kuponok fülén. Egy ku
 - A felhasználások számát a backend rendelés leadásakor atomi művelettel növeli, így két egyszerre leadott rendelés sem lépheti túl a korlátot. Ha a rendelést lemondják, a kupon felhasználása visszajár.
 - Kártyás fizetésnél a kedvezmény egyszer használható Stripe kuponként kerül a fizetési oldalra, a számlán pedig negatív tételként jelenik meg.
 - Az E2E tesztadatokban van egy `TESZT10` kupon (10%).
+
+**Értesítés, ha újra kapható**
+
+Elfogyott terméknél a vevő megadhatja az e-mail címét. Amikor a termék újra kapható lesz (az admin feltölti a készletet, vagy egy lemondott rendelés miatt visszakerül), mindenki egy levelet kap, és a feliratkozása törlődik. Rejtett terméknél csak akkor megy ki a levél, amikor újra látható lesz. A feliratkozások 180 nap után maguktól törlődnek.
+
+**Termékértékelések**
+
+- Csak az írhat értékelést (1–5 csillag és szöveges vélemény), aki megvette és már átvette a terméket, vagyis van teljesített rendelése vele. A vendégként, ugyanazzal az e-mail címmel leadott rendelés is számít.
+- Az értékelés az admin jóváhagyása után jelenik meg (kereskedői felület › Értékelések fül), az admin e-mailt kap az új értékelésekről. Módosítás után újra jóvá kell hagyni.
+- A termék oldalán az átlag, a csillagok eloszlása és a vélemények látszanak, a kártyán az átlag. A név rövidítve jelenik meg (pl. „Kovács B.”).
+- Fiók törlésekor a felhasználó értékelései is törlődnek.
 
 **Árcsökkenés-értesítő**
 

@@ -41,6 +41,12 @@ const MATRIX = [
     ['post', '/admin/kuponok', {}, ['admin']],
     ['patch', `/admin/kuponok/${NEM_LETEZO}`, { aktiv: false }, ['admin']],
     ['delete', `/admin/kuponok/${NEM_LETEZO}`, undefined, ['admin']],
+    ['get', '/admin/ertekelesek', undefined, ['admin']],
+    ['patch', `/admin/ertekelesek/${NEM_LETEZO}`, { statusz: 'jovahagyva' }, ['admin']],
+    ['delete', `/admin/ertekelesek/${NEM_LETEZO}`, undefined, ['admin']],
+    // értékelést írni bármelyik bejelentkezett felhasználó próbálhat (a vásárlást utána nézzük)
+    ['post', `/alkatreszek/${NEM_LETEZO}/ertekelesek`, {}, ['felhasznalo', 'ertekesito', 'admin']],
+    ['delete', `/alkatreszek/${NEM_LETEZO}/ertekelesek`, undefined, ['felhasznalo', 'ertekesito', 'admin']],
 ];
 
 test('jogosultsági mátrix: vendég, vásárló, értékesítő, admin', async () => {

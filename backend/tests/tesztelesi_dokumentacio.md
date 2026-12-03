@@ -152,6 +152,12 @@ A két sikertelen teszt bemutató célú. Ezek nem backend-hibát jeleznek: a te
 - partner: magánszemély adószám nélkül, cég adószámmal
 - kupon: a kedvezmény negatív tételként szerepel, a számla végösszege egyezik a fizetettel
 
+**`ertekelesek.test.js`** – értékelések és készlet-értesítés segédfüggvényei (új)
+
+- név rövidítése: vezetéknév + a keresztnév kezdőbetűje
+- értékelés ellenőrzése: csillag egész 1 és 5 között, szöveg 10–1000 karakter
+- készlet-értesítés: az e-mail cím kisbetűs és szóköz nélküli, a rosszat elutasítja
+
 **`server.test.js`** – lásd a 2–7. fejezetet.
 
 ### 8.3 Integrációs tesztek (`backend/tests/integracio/*.test.js`)
@@ -171,7 +177,7 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 
 **`jogosultsagok.test.js`** – szerepkörök és fiókbiztonság
 
-- jogosultsági mátrix: 29 védett végpont × 4 szerepkör (vendég, vásárló, értékesítő, admin)
+- jogosultsági mátrix: 34 védett végpont × 4 szerepkör (vendég, vásárló, értékesítő, admin)
 - /auth/profil: a jogok listája a szerepkörhöz igazodik
 - admin értékesítőt hoz létre; ismeretlen szerepkör elutasítva
 - lefokozás azonnal érvényes, a munkamenet nem őrzi meg a régi jogot
@@ -260,6 +266,25 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 - párhuzamos rendelés az utolsó kuponra: pontosan egy sikerül
 - lemondáskor a kupon felhasználása (egyszer) visszakerül
 
+**`keszlet-ertesites.test.js`** – „Értesíts, ha újra kapható” (új)
+
+- feliratkozás elfogyott termékre; ugyanaz a cím kétszer is csak egyszer kerül be
+- hibás kérések: rossz e-mail, kapható, rejtett vagy nem létező termék
+- készlet feltöltésekor mindenki egy levelet kap, utána a feliratkozás törlődik
+- rejtett terméknél nem megy levél, csak amikor újra látható lesz
+- lemondott rendelésnél a visszakerülő készletről is szólunk
+- a termék törlésekor a rá várók listája is törlődik
+
+**`ertekelesek.test.js`** – termékértékelések (új)
+
+- csak az értékelhet, aki megvette és átvette a terméket (vendég 401, nem vásárló és nem teljesített rendelés 403)
+- vendégként, ugyanazzal az e-mail címmel leadott rendelés is számít
+- jóváhagyás előtt nem látszik; jóváhagyás után megjelenik, az átlag és az eloszlás frissül, az admin e-mailt kap
+- módosítás után újra jóváhagyásra vár, és addig kikerül az átlagból; a saját értékelés törölhető
+- hibás értékelés: csillag 1–5 között, a szöveg 10–1000 karakter
+- admin: elutasítás és törlés; elutasított értékelés nem számít az átlagba
+- fiók törlésekor az értékelései is törlődnek, és az átlag újraszámolódik
+
 **`arcsokkenes.test.js`** – árcsökkenés-értesítő (új)
 
 - árcsökkenéskor a kedvencnek jelölők e-mailt kapnak, és a régi ár látszik
@@ -276,7 +301,7 @@ A tesztek a böngésző helyett jsdom-ban futnak. A szervert nem hívják meg: a
 | --- | :---: | --- |
 | `hitel.test.js` | 5 | törlesztőrészlet (0 Ft, kamat nélkül, kézzel számolt érték, futamidő hatása), „havi X Ft-tól” |
 | `szurok.test.js` | 10 | URL-ből szűrők, aktív szűrők száma, lista szétbontása, szűrőcímkék (tartományok, évjárat, többes érték), minden címkéhez van törlendő paraméter |
-| `webshop.test.js` | 8 | forint formázás, készlet szövege, kompatibilitás szövege, termék URL, termék űrlap a szerver adataiból |
+| `webshop.test.js` | 9 | forint formázás, értékelés átlaga, készlet szövege, kompatibilitás szövege, termék URL, termék űrlap a szerver adataiból |
 | `auto.test.js` | 14 | autó űrlap (szöveggé alakítás, dátum, igen/nem, telephely), egyedi mezők, előnézet számai, elküldött adatok, formázás, műszaki adatok sorai (LE→kW, kWh, üres sorok kihagyása), Cloudinary kép méret |
 | `tarolo.test.js` | 5 | localStorage / sessionStorage írás-olvasás, hibás JSON, elérhetetlen tároló (privát mód) |
 | `api.test.js` | 4 | GET sütikkel, POST JSON törzzsel, hibaüzenet és státusz a szervertől, nem JSON hibaválasz |
@@ -285,17 +310,18 @@ A tesztek a böngésző helyett jsdom-ban futnak. A szervert nem hívják meg: a
 
 ### 8.5 E2E tesztek (`frontend/cypress/e2e/*.cy.js`)
 
-A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 felhasználó, 4 autó – ebből a Golf ára nemrég csökkent –, 5 alkatrész, 1 telephely, 1 kupon: `TESZT10`). Tesztfelhasználók: `admin@teszt.hu`, `ertekesito@teszt.hu`, `vasarlo@teszt.hu`, jelszó: `Teszt1234`.
+A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 felhasználó, 4 autó – ebből a Golf ára nemrég csökkent –, 5 alkatrész, 1 telephely, 1 kupon: `TESZT10`, a kipufogó dobon egy jóváhagyott és egy jóváhagyásra váró értékelés). Tesztfelhasználók: `admin@teszt.hu`, `ertekesito@teszt.hu`, `vasarlo@teszt.hu`, jelszó: `Teszt1234`.
 
 | Fájl | Tesztek | Mit tesztel |
 | --- | :---: | --- |
 | `bejelentkezes_teszt.cy.js` | 7 | belépés a menüből és visszairányítás, hibás jelszó, admin belépés, kijelentkezés, védett oldal; regisztráció e-mail-megerősítéssel, foglalt e-mail-cím |
 | `autok.cy.js` | 5 | kínálat és márkaszűrő, adatlap az illő alkatrészekkel, árcsökkenés címke és régi ár, érdeklődés küldése, kedvencek és az árértesítő kapcsolója |
 | `webshop.cy.js` | 8 | „Melyik autódhoz?” szűrés, kategória/akció/rendezés, termékoldal; kosár, rendelés utánvéttel, kuponkóddal és átutalással, elfogyott termék a pénztárban |
+| `ertekelesek.cy.js` | 4 | „Értesíts, ha újra kapható” feliratkozás és e-mail a készlet feltöltésekor; értékelés a kártyán és a termékoldalon; vásárló értékel, admin jóváhagyja; elutasított értékelés nem jelenik meg |
 | `fizetes.cy.js` | 2 | kártyás fizetés sikeres és lejárt esete (Stripe visszajelzés szimulálásával) |
 | `admin.cy.js` | 7 | dashboard, rendeléskezelés e-mail értesítéssel, készlet és láthatóság, kuponok létrehozása és kikapcsolása, új termék; értékesítő és vásárló jogai |
 | `mobil.cy.js` | 8 | mobil menü, kosár és pénztár telefon méreten, süti-tájékoztató |
-| `akadalymentesseg.cy.js` | 9 | axe-core ellenőrzés 32 oldalon / nézetben: nyilvános oldalak, webshop, kosár (kuponnal is) és pénztár, belépés, tartalmi oldalak, 404, mobil menü, fiók fülei, az admin összes füle és a szerkesztők |
+| `akadalymentesseg.cy.js` | 9 | axe-core ellenőrzés 35 oldalon / nézetben: nyilvános oldalak, webshop (értékelésekkel és elfogyott termékkel is), kosár (kuponnal is) és pénztár, belépés, tartalmi oldalak, 404, mobil menü, fiók fülei, az admin összes füle és a szerkesztők |
 
 Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabály × oldal), mind javítva lett:
 
@@ -308,9 +334,9 @@ Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabál
 
 | Tesztcsomag | Tesztek | Sikeres | Sikertelen |
 | --- | :---: | :---: | :---: |
-| Backend (`npm test`): unit + integrációs | 105 | 103 | 2 (szándékos, T05 és T06) |
-| Frontend unit (`npm test`) | 53 | 53 | 0 |
-| E2E + akadálymentesség (`npm run e2e`) | 46 | 46 | 0 |
+| Backend (`npm test`): unit + integrációs | 121 | 119 | 2 (szándékos, T05 és T06) |
+| Frontend unit (`npm test`) | 54 | 54 | 0 |
+| E2E + akadálymentesség (`npm run e2e`) | 50 | 50 | 0 |
 
 ### 8.7 A tesztek által megtalált hibák (példák)
 

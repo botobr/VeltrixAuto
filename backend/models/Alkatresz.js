@@ -48,6 +48,10 @@ const alkatreszSchema = new mongoose.Schema(
         // statisztika
         eladottDb: { type: Number, default: 0 },
         megtekintesek: { type: Number, default: 0 },
+
+        // a jóváhagyott értékelések átlaga és száma (az értékelések változásakor számoljuk újra)
+        ertekelesAtlag: { type: Number, default: null },
+        ertekelesSzam: { type: Number, default: 0 },
     },
     { timestamps: true },
 );

@@ -4,6 +4,7 @@ const FelhasznaloModel = require('../models/Felhasznalo');
 const felhasznaloValasz = require('../utils/felhasznaloValasz');
 const { jogSzukseges } = require('../middlewares/authMiddleware');
 const { SZEREPKOROK } = require('../utils/jogosultsagok');
+const { felhasznaloErtekeleseinekTorlese } = require('../utils/ertekelesek');
 
 const router = express.Router();
 
@@ -102,6 +103,7 @@ router.delete('/felhasznalok/:id', jogSzukseges('felhasznaloKezeles'), ervenyesI
             return res.status(409).json({ hiba: 'Az utolsó admin nem törölhető.' });
         }
         await felhasznalo.deleteOne();
+        await felhasznaloErtekeleseinekTorlese(felhasznalo._id);
         return res.status(200).json({ uzenet: 'Felhasználó sikeresen törölve!' });
     } catch (error) {
         res.status(500).json({ hiba: 'Hiba: ' + error.message });

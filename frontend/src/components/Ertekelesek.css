@@ -1,0 +1,258 @@
+/* csillagok */
+.csillagok {
+    align-items: center;
+    display: inline-flex;
+    gap: 2px;
+    vertical-align: middle;
+}
+
+.csillag-teli {
+    color: var(--tuz-1);
+}
+
+.csillag-ures {
+    color: var(--halvanyabb);
+}
+
+/* átlag a termék neve alatt és a kártyán */
+.alkatresz-ertekeles-link,
+.alkatresz-kartya-ertekeles {
+    align-items: center;
+    color: var(--halvany);
+    display: inline-flex;
+    font-size: 0.85rem;
+    gap: 8px;
+    margin: 0;
+}
+
+.alkatresz-ertekeles-link {
+    margin-bottom: 14px;
+    text-decoration: none;
+}
+
+.alkatresz-ertekeles-link:hover {
+    color: var(--szoveg);
+}
+
+/* "Értesíts, ha újra kapható" */
+.keszlet-ertesito {
+    border-top: 1px solid var(--vonal);
+    display: grid;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 16px;
+}
+
+.keszlet-ertesito-cim {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+}
+
+.keszlet-ertesito-info {
+    color: var(--halvany);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.keszlet-ertesito-info a {
+    color: var(--tuz-1);
+}
+
+.keszlet-ertesito-kesz {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+/* vélemények */
+.ertekelesek {
+    display: grid;
+    gap: 18px;
+}
+
+.ertekeles-info {
+    color: var(--halvany);
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+.ertekeles-info a {
+    color: var(--tuz-1);
+}
+
+.ertekeles-osszegzes {
+    align-items: center;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: auto 1fr;
+    padding: 20px 24px;
+}
+
+.ertekeles-atlag {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+}
+
+.ertekeles-atlag strong {
+    font-family: var(--display);
+    font-size: 2.6rem;
+    line-height: 1;
+}
+
+.ertekeles-atlag > span:last-child {
+    color: var(--halvany);
+    font-size: 0.82rem;
+}
+
+.ertekeles-eloszlas {
+    display: grid;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ertekeles-eloszlas li {
+    align-items: center;
+    color: var(--halvany);
+    display: grid;
+    font-size: 0.82rem;
+    gap: 10px;
+    grid-template-columns: 70px 1fr 24px;
+}
+
+.eloszlas-sav {
+    background: var(--panel-eros);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+}
+
+.eloszlas-sav span {
+    background: var(--tuz-2);
+    display: block;
+    height: 100%;
+}
+
+.ertekeles-lista {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ertekeles,
+.ertekeles-sajat {
+    display: grid;
+    gap: 8px;
+    padding: 16px 20px;
+}
+
+.ertekeles-fej {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ertekeles-fej time {
+    color: var(--halvany);
+    font-size: 0.8rem;
+    margin-left: auto;
+}
+
+.ertekeles-szoveg {
+    line-height: 1.6;
+    margin: 0;
+    white-space: pre-line;
+}
+
+.ertekeles-sajat-cim {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+}
+
+.ertekeles-statusz {
+    background: var(--panel-eros);
+    border-radius: 999px;
+    color: var(--halvany);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 10px;
+}
+
+.ertekeles-jovahagyva .ertekeles-statusz {
+    color: var(--siker);
+}
+
+.ertekeles-elutasitva .ertekeles-statusz {
+    color: var(--hiba);
+}
+
+.ertekeles-urlap {
+    display: grid;
+    gap: 14px;
+    padding: 20px 24px;
+}
+
+.ertekeles-urlap h3 {
+    margin: 0;
+}
+
+.ertekeles-gombok {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* csillag választó: a rádiógombok el vannak rejtve, a csillagokra lehet kattintani */
+.csillag-valaszto {
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.csillag-valaszto legend {
+    color: #e4e3d2;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding: 0;
+}
+
+.csillag-valaszto div {
+    display: flex;
+    gap: 4px;
+}
+
+.csillag-valaszto label {
+    color: var(--halvanyabb);
+    cursor: pointer;
+    display: inline-flex;
+    padding: 2px;
+}
+
+.csillag-valaszto label.aktiv,
+.csillag-valaszto label:hover {
+    color: var(--tuz-1);
+}
+
+.csillag-valaszto input:focus-visible + .ikon {
+    border-radius: 4px;
+    outline: 2px solid var(--tuz-1);
+    outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+    .ertekeles-osszegzes {
+        grid-template-columns: 1fr;
+    }
+}

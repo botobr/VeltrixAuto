@@ -91,6 +91,16 @@ const Aszf = () => (
             Rendelésenként egy kupon használható; a kedvezmény a termékek árából jár, a szállítási és a kezelési díjra nem
             vonatkozik, készpénzre nem váltható. Ha a rendelést lemondják, a kupon felhasználása visszajár (ha még érvényes).
         </p>
+        <p>
+            <strong>Termékértékelések.</strong> Egy terméket az értékelhet, aki megvásárolta és már átvette (teljesített rendelés).
+            Az értékelések az ellenőrzésünk után, a vásárló nevének rövidítésével jelennek meg. Nem tesszük közzé a sértő,
+            a termékhez nem kapcsolódó, személyes adatot vagy reklámot tartalmazó véleményeket; a negatív, de tárgyszerű
+            értékeléseket nem töröljük. Az értékelést a vásárló a termék oldalán bármikor módosíthatja vagy törölheti.
+        </p>
+        <p>
+            <strong>Értesítés újra kapható termékről.</strong> Elfogyott terméknél kérhető egy egyszeri e-mail arról, ha a termék
+            újra kapható. Az értesítés nem jelent foglalást vagy elővásárlási jogot.
+        </p>
         <p>A rendelés menete:</p>
         <ol>
             <li>a kiválasztott termékeket a kosárba helyezi, ahol a mennyiség módosítható és a tételek törölhetők;</li>
@@ -306,6 +316,18 @@ const Adatkezeles = () => (
                         <td>e-mail-cím, mentett keresési feltételek</td>
                         <td>a kért értesítések küldése – hozzájárulás (GDPR 6. cikk (1) a)), keresésenként bármikor kikapcsolható</td>
                         <td>a keresés törléséig vagy az értesítés kikapcsolásáig</td>
+                    </tr>
+                    <tr>
+                        <td>Értesítés, ha egy termék újra kapható</td>
+                        <td>e-mail-cím, a kért termék</td>
+                        <td>egyszeri értesítés küldése – hozzájárulás (GDPR 6. cikk (1) a))</td>
+                        <td>az értesítés elküldéséig, legfeljebb 180 napig</td>
+                    </tr>
+                    <tr>
+                        <td>Termékértékelés</td>
+                        <td>a név rövidítve (pl. „Kovács B.”), a csillagok száma, a vélemény szövege, a dátum</td>
+                        <td>vásárlói vélemények közzététele – hozzájárulás (GDPR 6. cikk (1) a))</td>
+                        <td>amíg az értékelést vagy a fiókot nem törli</td>
                     </tr>
                     <tr>
                         <td>Munkamenet</td>

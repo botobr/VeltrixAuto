@@ -28,6 +28,9 @@ describe('Akadálymentesség – nyilvános oldalak', () => {
     it('webshop: lista és termékoldal', function () {
         ellenoriz('/alkatreszek');
         ellenoriz('/alkatreszek/' + this.adatok.alkatreszek.futomu);
+        // értékelésekkel, és elfogyott termék az értesítő űrlappal
+        ellenoriz('/alkatreszek/' + this.adatok.alkatreszek.dob);
+        ellenoriz('/alkatreszek/' + this.adatok.alkatreszek.chip);
     });
 
     it('kosár és pénztár', function () {
@@ -97,6 +100,7 @@ describe('Akadálymentesség – fiók és admin', () => {
         ellenoriz('/admin?lap=telephelyek');
         ellenoriz('/admin?lap=felhasznalok');
         ellenoriz('/admin?lap=kuponok');
+        ellenoriz('/admin?lap=ertekelesek');
     });
 
     it('admin: szerkesztő űrlapok', () => {

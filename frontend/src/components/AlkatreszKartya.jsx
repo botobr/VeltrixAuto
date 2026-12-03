@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useKosar } from '../context/kosar';
 import { kepMeret } from '../lib/auto';
-import { alkatreszUrl, ft, keszletSzoveg } from '../lib/webshop';
+import { alkatreszUrl, atlagSzoveg, ft, keszletSzoveg } from '../lib/webshop';
+import Csillagok from './Csillagok';
 import Ikon from './Ikon';
 import './AutoKartya.css';
 import './AlkatreszKartya.css';
@@ -102,6 +103,11 @@ const AlkatreszKartya = ({ alkatresz, kesleltetes = 0 }) => {
                 <h3 className="auto-nev alkatresz-nev">
                     <Link className="auto-link" to={alkatreszUrl(alkatresz)}>{alkatresz.nev}</Link>
                 </h3>
+                {alkatresz.ertekelesSzam > 0 && (
+                    <p className="alkatresz-kartya-ertekeles">
+                        <Csillagok ertek={alkatresz.ertekelesAtlag} meret={13} /> {atlagSzoveg(alkatresz.ertekelesAtlag)} ({alkatresz.ertekelesSzam})
+                    </p>
+                )}
                 {alkatresz.rovidLeiras && <p className="alkatresz-rovid">{alkatresz.rovidLeiras}</p>}
                 <div className="auto-kitolto" />
                 <div className="alkatresz-kartya-lablec">

@@ -22,6 +22,7 @@ const JOGOK = {
     penzugy: ['admin'],
     // kuponkódok (kedvezmény = kevesebb bevétel, ezért csak az admin)
     kuponKezeles: ['admin'],
+    ertekelesKezeles: ['admin'],
 };
 
 // megnézi, hogy a szerepkörnek van-e ilyen joga

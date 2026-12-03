@@ -5,6 +5,7 @@ const felhasznaloValasz = require('../utils/felhasznaloValasz');
 const { bejelentkezesSzukseges } = require('../middlewares/authMiddleware');
 const korlatozo = require('../utils/rateLimit');
 const { emailKuldes, oldalUrl } = require('../utils/email');
+const { felhasznaloErtekeleseinekTorlese } = require('../utils/ertekelesek');
 
 const router = express.Router();
 
@@ -372,6 +373,8 @@ router.delete('/profil', bejelentkezesSzukseges, async (req, res) => {
     }
 
     await felhasznalo.deleteOne();
+    // a termékértékelései is törlődnek
+    await felhasznaloErtekeleseinekTorlese(felhasznalo._id);
     req.session.destroy(() => {
         res.clearCookie('connect.sid');
         res.status(200).json({ uzenet: 'A fiókodat töröltük.' });

@@ -10,6 +10,7 @@ const szamlazas = require('../utils/szamlazas');
 const {
     boltErtesites, esemeny, fizetveJelolese, lemondas, lemondasSzovege, szamlaKeszitese, vevoErtesites,
 } = require('../utils/rendelesek');
+const { ujraKaphatoErtesites } = require('../utils/keszletErtesitesek');
 const korlatozo = require('../utils/rateLimit');
 const { kuponEllenorzese, kuponFelhasznalasa, kuponVisszaadasa } = require('../utils/kuponok');
 const { alkatreszSlug } = require('../utils/slug');
@@ -269,6 +270,7 @@ const foglalasVisszavonasa = async (lefoglalt) => {
             { $inc: { keszlet: tetel.mennyiseg, eladottDb: -tetel.mennyiseg } },
         );
     }
+    ujraKaphatoErtesites(lefoglalt.map((tetel) => tetel.alkatresz._id));
 };
 
 // rendelés leadása

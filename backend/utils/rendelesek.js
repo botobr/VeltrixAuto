@@ -8,6 +8,7 @@ const FelhasznaloModel = require('../models/Felhasznalo');
 const { emailKuldes, oldalUrl } = require('./email');
 const fizetes = require('./fizetes');
 const szamlazas = require('./szamlazas');
+const { ujraKaphatoErtesites } = require('./keszletErtesitesek');
 const { kuponVisszaadasa } = require('./kuponok');
 const { FIZETESI_MODOK, SZALLITASI_MODOK } = require('./webshop');
 
@@ -132,6 +133,9 @@ const keszletVisszaadasa = async (rendeles) => {
         );
     }
     rendeles.keszletVisszaadva = true;
+
+    // ha egy elfogyott termék így újra kapható lett, szólunk a várakozóknak (a háttérben)
+    ujraKaphatoErtesites(rendeles.tetelek.map((tetel) => tetel.alkatresz));
 };
 
 // A fizetés rögzítése (a rendelést még el kell menteni utána).

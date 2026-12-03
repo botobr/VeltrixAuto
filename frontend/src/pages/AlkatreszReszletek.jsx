@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import AlkatreszKartya, { ArKijelzes, KosarbaGomb } from '../components/AlkatreszKartya';
+import Csillagok from '../components/Csillagok';
+import Ertekelesek from '../components/Ertekelesek';
 import Galeria from '../components/Galeria';
 import Ikon from '../components/Ikon';
+import KeszletErtesito from '../components/KeszletErtesito';
 import { useFelhasznalo } from '../context/felhasznalo';
 import { useKosar } from '../context/kosar';
 import { apiKeres } from '../lib/api';
 import { useSeo } from '../lib/useSeo';
-import { alkatreszUrl, ft, keszletSzoveg, kompatibilitasSzoveg } from '../lib/webshop';
+import { alkatreszUrl, atlagSzoveg, ft, keszletSzoveg, kompatibilitasSzoveg } from '../lib/webshop';
 import NemTalalhato from './NemTalalhato';
 import './AutoReszletek.css';
 import './Webshop.css';
@@ -32,6 +35,12 @@ const strukturaltAdat = (a) => {
         elerhetoseg = 'https://schema.org/InStock';
     }
 
+    // értékelések átlaga (csak ha van jóváhagyott értékelés)
+    let ertekeles;
+    if (a.ertekelesSzam > 0) {
+        ertekeles = { '@type': 'AggregateRating', ratingValue: a.ertekelesAtlag, reviewCount: a.ertekelesSzam, bestRating: 5, worstRating: 1 };
+    }
+
     return {
         '@context': 'https://schema.org',
         '@type': 'Product',
@@ -41,6 +50,7 @@ const strukturaltAdat = (a) => {
         category: a.kategoriaNev,
         image: a.kepek.map((kep) => kep.url),
         description: leiras || undefined,
+        aggregateRating: ertekeles,
         offers: {
             '@type': 'Offer',
             priceCurrency: 'HUF',
@@ -150,6 +160,11 @@ const Reszletek = ({ alkatresz: a, kapcsolodok, munkatars }) => {
                     <p className="auto-marka">{a.gyarto} · {a.kategoriaNev}</p>
                     <h1>{a.nev}</h1>
                     <p className="reszletek-alcim">Cikkszám: {a.cikkszam}</p>
+                    {a.ertekelesSzam > 0 && (
+                        <a className="alkatresz-ertekeles-link" href="#ertekelesek">
+                            <Csillagok ertek={a.ertekelesAtlag} /> {atlagSzoveg(a.ertekelesAtlag)} ({a.ertekelesSzam} értékelés)
+                        </a>
+                    )}
 
                     <div className="reszletek-ar alkatresz-reszletek-ar">
                         <ArKijelzes alkatresz={a} />
@@ -167,6 +182,7 @@ const Reszletek = ({ alkatresz: a, kapcsolodok, munkatars }) => {
                             <KosarbaGomb alkatresz={a} mennyiseg={valasztottDarab} nagy />
                         </div>
                     )}
+                    {a.keszlet <= 0 && <KeszletErtesito alkatresz={a} />}
                     {kosarban(a._id) > 0 && <Link className="szoveg-gomb" to="/kosar">{kosarban(a._id)} db a kosaradban – Kosár megtekintése →</Link>}
 
                     <div className="reszletek-jelvenyek">
@@ -216,6 +232,8 @@ const Reszletek = ({ alkatresz: a, kapcsolodok, munkatars }) => {
                         <p className="reszletek-leiras">{a.leiras}</p>
                     </section>
                 )}
+
+                <Ertekelesek alkatresz={a} />
 
                 {kapcsolodok.length > 0 && (
                     <section className="reszletek-blokk" aria-labelledby="kapcsolodo-cim">

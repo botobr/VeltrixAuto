@@ -84,6 +84,8 @@ const RendelesModel = require('../../models/Rendeles');
 const TelephelyModel = require('../../models/Telephely');
 const FelhasznaloModel = require('../../models/Felhasznalo');
 const KuponModel = require('../../models/Kupon');
+const ErtekelesModel = require('../../models/Ertekeles');
+const { ertekelesOsszesites } = require('../../utils/ertekelesek');
 
 // ---------- Mintaadatok ----------
 
@@ -180,6 +182,19 @@ const adatfeltoltes = async () => {
     // egy kupon a webshop tesztekhez
     await KuponModel.create({ kod: 'TESZT10', leiras: 'Teszt kupon', tipus: 'szazalek', ertek: 10 });
 
+    // a kipufogó dobnak van egy jóváhagyott és egy jóváhagyásra váró értékelése
+    const vilma = await FelhasznaloModel.findOne({ email: 'vasarlo@teszt.hu' });
+    const ede = await FelhasznaloModel.findOne({ email: 'ertekesito@teszt.hu' });
+    await ErtekelesModel.create({
+        alkatresz: alkatreszek.dob._id, felhasznalo: vilma._id, nev: 'Vásárló V.', csillag: 4,
+        szoveg: 'Szép hangja van, a beszerelés egy délután volt.', statusz: 'jovahagyva',
+    });
+    await ErtekelesModel.create({
+        alkatresz: alkatreszek.dob._id, felhasznalo: ede._id, nev: 'Értékesítő E.', csillag: 5,
+        szoveg: 'Kiváló minőség, gyors szállítás.', statusz: 'fuggo',
+    });
+    await ertekelesOsszesites(alkatreszek.dob._id);
+
     return {
         jelszo: JELSZO,
         felhasznalok: FELHASZNALOK,
@@ -239,6 +254,32 @@ const inditas = async () => {
             body: torzs,
         });
         res.status(valasz.status).json(await valasz.json());
+    });
+
+    // Teljesített rendelés a megadott e-mail címmel (hogy a vevő értékelhesse a terméket).
+    // A rendelést a rendes API-n adjuk le, utána átállítjuk teljesítettre.
+    app.post('/__e2e/teljesitett-rendeles', async (req, res) => {
+        const nev = 'Vásárló Vilma';
+        const valasz = await fetch('http://127.0.0.1:' + PORT + '/api/rendelesek', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                tetelek: [{ id: req.body.alkatresz, mennyiseg: 1 }],
+                vevo: { nev: nev, email: req.body.email, telefon: '+36 30 555 1234' },
+                szallitasiMod: 'futar',
+                fizetesiMod: 'utanvet',
+                szallitasiCim: { iranyitoszam: '1117', varos: 'Budapest', cim: 'Fő utca 8.' },
+                szamlazasiCim: { nev: nev, iranyitoszam: '1117', varos: 'Budapest', cim: 'Fő utca 8.' },
+                aszf: true,
+            }),
+        });
+        const adat = await valasz.json();
+        if (valasz.status !== 201) {
+            return res.status(valasz.status).json(adat);
+        }
+        await RendelesModel.updateOne({ rendelesSzam: adat.rendelesSzam }, { $set: { statusz: 'teljesitve' } });
+        levelek.length = 0;
+        res.json({ rendelesSzam: adat.rendelesSzam });
     });
 
     app.get('/__e2e/levelek', (req, res) => {

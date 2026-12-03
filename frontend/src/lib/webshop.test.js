@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alkatreszUrl, alkatreszUrlapbol, ft, keszletSzoveg, kompatibilitasSzoveg, uresAlkatresz } from './webshop';
+import { alkatreszUrl, alkatreszUrlapbol, atlagSzoveg, ft, keszletSzoveg, kompatibilitasSzoveg, uresAlkatresz } from './webshop';
 
 const szokozok = (szoveg) => szoveg.replace(/\s/g, ' ');
 
@@ -32,6 +32,13 @@ describe('kompatibilitasSzoveg', () => {
     it('modell nélkül a márka minden modellje, hiányzó évjárat helyén három pont', () => {
         expect(kompatibilitasSzoveg({ marka: 'Audi', modell: '', evjaratTol: 2015, evjaratIg: null })).toBe('Audi – minden modell (2015–…)');
         expect(kompatibilitasSzoveg({ marka: 'Opel', modell: 'Astra H' })).toBe('Opel Astra H');
+    });
+});
+
+describe('atlagSzoveg', () => {
+    it('tizedesvesszővel írja ki az átlagot', () => {
+        expect(atlagSzoveg(4.5)).toBe('4,5');
+        expect(atlagSzoveg(5)).toBe('5');
     });
 });
 

@@ -39,6 +39,11 @@ export const ft = (ertek) => {
     return szamFormatum.format(Math.round(ertek || 0)) + ' Ft';
 };
 
+// értékelések átlaga magyarosan, tizedesvesszővel (4.5 -> "4,5")
+export const atlagSzoveg = (atlag) => {
+    return String(atlag).replace('.', ',');
+};
+
 export const alkatreszUrl = (alkatresz) => {
     return '/alkatreszek/' + (alkatresz.slug || alkatresz._id || alkatresz.id);
 };
