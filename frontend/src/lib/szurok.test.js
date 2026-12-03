@@ -31,6 +31,22 @@ describe('lista', () => {
     });
 });
 
+describe('szuroCimkek (a mutációs teszt után)', () => {
+    it('modell nélkül csak a márka', () => {
+        expect(szuroCimkek({ marka: 'BMW' })).toEqual([['marka', 'BMW']]);
+    });
+
+    it('csak minimum vagy csak maximum ár is címke', () => {
+        expect(szuroCimkek({ minAr: '1000000' }).map((c) => c[0])).toEqual(['ar']);
+        expect(szuroCimkek({ maxAr: '3000000' }).map((c) => c[0])).toEqual(['ar']);
+    });
+
+    it('megye és telephely', () => {
+        expect(szuroCimkek({ megye: 'Pest,Győr-Moson-Sopron' })).toEqual([['megye', 'Pest, Győr-Moson-Sopron']]);
+        expect(szuroCimkek({ telephely: 'abc123' })).toEqual([['telephely', 'Kiválasztott telephely']]);
+    });
+});
+
 describe('szuroCimkek', () => {
     it('üres szűrőnél nincs címke', () => {
         expect(szuroCimkek({})).toEqual([]);

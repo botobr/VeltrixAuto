@@ -27,6 +27,8 @@ describe('apiKeres', () => {
         expect(url).toBe(API_URL + '/autok');
         expect(beallitasok.credentials).toBe('include');
         expect(beallitasok.body).toBeUndefined();
+        // törzs nélkül Content-Type fejléc sem kell (a mutációs teszt mutatta meg, hogy ezt nem ellenőriztük)
+        expect(beallitasok.headers).toBeUndefined();
     });
 
     it('a törzset JSON-ként küldi, Content-Type fejléccel', async () => {

@@ -57,4 +57,46 @@ describe('useKosarEllenorzes', () => {
         await waitFor(() => expect(result.current.hiba).toBe('A kosár ellenőrzése nem sikerült.'));
         expect(result.current.betolt).toBe(false);
     });
+
+    // a mutációs teszt által talált hiányok
+    it('nem üres kosárnál az ures hamis, és ha a kérést megszakítják (AbortError), nincs hibaüzenet', async () => {
+        kosarBeallitasa([{ id: 'a1', mennyiseg: 1 }]);
+        const megszakitva = new Error('megszakítva');
+        megszakitva.name = 'AbortError';
+        apiKeres.mockRejectedValue(megszakitva);
+
+        const { result } = renderHook(() => useKosarEllenorzes(), { wrapper: KosarProvider });
+        expect(result.current.ures).toBe(false);
+        await waitFor(() => expect(apiKeres).toHaveBeenCalled());
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(result.current.hiba).toBe('');
+        expect(result.current.betolt).toBe(true);
+    });
+
+    it('az oldal elhagyásakor a kérést megszakítja, és ha még nem indult el, el sem küldi', async () => {
+        kosarBeallitasa([{ id: 'a1', mennyiseg: 1 }]);
+        apiKeres.mockResolvedValue({ tetelek: [], hianyzo: [], osszegek: {} });
+
+        // azonnal elhagyja: a 200 ms várakozás miatt a kérés el sem indul
+        const elso = renderHook(() => useKosarEllenorzes(), { wrapper: KosarProvider });
+        elso.unmount();
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        expect(apiKeres).not.toHaveBeenCalled();
+
+        // ha már elindult, a jelzés (signal) megszakítottra vált
+        const masodik = renderHook(() => useKosarEllenorzes(), { wrapper: KosarProvider });
+        await waitFor(() => expect(apiKeres).toHaveBeenCalled());
+        const { signal } = apiKeres.mock.calls[0][1];
+        expect(signal.aborted).toBe(false);
+        masodik.unmount();
+        expect(signal.aborted).toBe(true);
+    });
+
+    it('ha minden termék kapható, nem vesz ki semmit a kosárból', async () => {
+        kosarBeallitasa([{ id: 'a1', mennyiseg: 2 }]);
+        apiKeres.mockResolvedValue({ tetelek: [], hianyzo: [], osszegek: {} });
+        const { result } = renderHook(() => useKosarEllenorzes(), { wrapper: KosarProvider });
+        await waitFor(() => expect(result.current.betolt).toBe(false));
+        expect(JSON.parse(localStorage.getItem('veltrix-kosar'))).toEqual([{ id: 'a1', mennyiseg: 2 }]);
+    });
 });

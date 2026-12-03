@@ -30,3 +30,7 @@ cypress/downloads
 
 # kódlefedettség jelentés (npm run test:lefedettseg)
 coverage
+
+# mutációs tesztelés (npm run test:mutacios)
+reports
+.stryker-tmp

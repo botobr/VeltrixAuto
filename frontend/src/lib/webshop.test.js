@@ -50,7 +50,25 @@ describe('alkatreszUrl', () => {
     });
 });
 
+describe('uresAlkatresz', () => {
+    it('az új termék nem univerzális, nem kiemelt, de látható', () => {
+        const urlap = uresAlkatresz();
+        expect(urlap.univerzalis).toBe(false);
+        expect(urlap.kiemelt).toBe(false);
+        expect(urlap.lathato).toBe(true);
+        expect(urlap.keszlet).toBe('0');
+    });
+});
+
 describe('alkatreszUrlapbol', () => {
+    it('a hiányzó (undefined) évjáratból is üres mező lesz', () => {
+        const urlap = alkatreszUrlapbol({ kompatibilitas: [{ marka: 'BMW', modell: '' }], kepek: [], parameterek: [] });
+        expect(urlap.kompatibilitas[0].evjaratTol).toBe('');
+        expect(urlap.kompatibilitas[0].evjaratIg).toBe('');
+    });
+});
+
+describe('alkatreszUrlapbol (szerver adataiból)', () => {
     it('a null értékekből üres mező lesz, a fel nem töltött képek kimaradnak', () => {
         const urlap = alkatreszUrlapbol({
             nev: 'Futómű',

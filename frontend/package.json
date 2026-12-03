@@ -10,6 +10,7 @@
     "test": "node vitest-inditas.js run",
     "test:figyel": "node vitest-inditas.js",
     "test:lefedettseg": "node vitest-inditas.js run --coverage",
+    "test:mutacios": "node mutacios-inditas.js",
     "preview": "vite preview",
     "e2e": "node cypress/inditas.js",
     "e2e:open": "node cypress/inditas.js --open"
@@ -21,6 +22,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.3",
     "@types/react": "^19.3.0",

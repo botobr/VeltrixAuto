@@ -11,6 +11,23 @@ afterEach(() => {
     document.head.innerHTML = '';
 });
 
+describe('useSeo (a mutációs teszt után)', () => {
+    it('leírás nélkül az alap leírás kerül az Open Graph leírásba is, JSON-LD nélkül nincs script', () => {
+        renderHook(() => useSeo({ cim: 'Rólunk' }));
+        expect(meta('property', 'og:description')).toBe(meta('name', 'description'));
+        expect(meta('property', 'og:description')).toMatch(/használt/);
+        expect(document.head.querySelector('script[type="application/ld+json"]')).toBe(null);
+    });
+
+    it('ha a következő oldalon nincs kép vagy cím, a régi meta és canonical eltűnik', () => {
+        const { rerender } = renderHook((props) => useSeo(props), { initialProps: { kep: 'https://kep.hu/a.jpg', utvonal: '/autok' } });
+        expect(meta('property', 'og:image')).toBe('https://kep.hu/a.jpg');
+        rerender({});
+        expect(meta('property', 'og:image')).toBe(null);
+        expect(document.head.querySelector('link[rel="canonical"]')).toBe(null);
+    });
+});
+
 describe('useSeo', () => {
     it('beállítja a címet, a leírást, az Open Graph adatokat és a canonical linket', () => {
         renderHook(() => useSeo({ cim: 'Kínálat', leiras: 'Használt autók', utvonal: '/autok', kep: 'https://kep.hu/a.jpg' }));
