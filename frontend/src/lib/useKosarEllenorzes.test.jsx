@@ -16,9 +16,11 @@ afterEach(() => {
 });
 
 describe('useKosarEllenorzes', () => {
-    it('üres kosárnál nem kérdezi meg a szervert', () => {
+    it('üres kosárnál nem kérdezi meg a szervert', async () => {
         const { result } = renderHook(() => useKosarEllenorzes(), { wrapper: KosarProvider });
         expect(result.current).toEqual({ adat: null, hiba: '', betolt: false, ures: true });
+        // a kérés 200 ms késleltetéssel menne el, ezért ennél tovább várunk (ezt a mutációs teszt mutatta meg)
+        await new Promise((resolve) => setTimeout(resolve, 300));
         expect(apiKeres).not.toHaveBeenCalled();
     });
 

@@ -7,7 +7,8 @@ A tesztelés célja a Veltrix alkalmazás (használtautó-kereskedés és tuning
 - **unit tesztek:** egy-egy függvény önmagában – a backendben (pl. az autó adatainak ellenőrzése, a dashboard számításai, a számla adatai) és a frontendben (formázás, szűrők, hitelszámítás, API-hívás, hookok);
 - **integrációs tesztek:** a valódi backend API, valódi (memóriában futó) MongoDB adatbázissal;
 - **E2E (végponttól végpontig) tesztek:** a teljes weboldal böngészőben, Cypress-szel;
-- **akadálymentességi tesztek:** az oldalak automatikus ellenőrzése az axe-core-ral (WCAG 2.1 A és AA).
+- **akadálymentességi tesztek:** az oldalak automatikus ellenőrzése az axe-core-ral (WCAG 2.1 A és AA);
+- **a tesztek mérése:** kódlefedettség (9. fejezet), mutációs tesztelés a tesztek minőségére (10. fejezet), és terheléses teszt a szerver teljesítményére (11. fejezet).
 
 A dokumentum 2–7. fejezete a backend alap HTTP-végpontjait vizsgáló `backend/tests/server.test.js` fájlt mutatja be részletesen (benne a szándékosan sikertelen tesztekkel). A 8. fejezet a teljes tesztcsomagot sorolja fel.
 
@@ -36,7 +37,10 @@ A fájl 4 sikeres és 2 szándékosan sikertelen tesztesetet tartalmaz. A sikert
 | Frontend unit tesztek | Vitest 5 + Testing Library, jsdom (böngésző helyett) |
 | E2E eszköz | Cypress 16 (külön tesztszerverrel: `backend/tests/e2e/szerver.js`) |
 | Akadálymentesség | axe-core 4 (saját `cy.akadalymentesseg()` Cypress parancs) |
-| Tesztparancsok | `npm test` (backend), `npm run e2e` (frontend) |
+| Kódlefedettség | Node.js beépített lefedettségmérése (backend), `@vitest/coverage-v8` (frontend) |
+| Mutációs tesztelés | Stryker 10 (`@stryker-mutator/vitest-runner`) |
+| Terheléses teszt | autocannon 8 |
+| Tesztparancsok | `npm test` (backend), `npm test` és `npm run e2e` (frontend), lásd a 8.1 pontot |
 
 A tesztek nem használják az éles adatbázist és a külső szolgáltatásokat: a Cloudinary (képfeltöltés), a Stripe (fizetés), a Billingo (számlázás) és az e-mail küldés helyett a tesztek kamu függvényeket használnak, amelyek megjegyzik, hogy mit kellett volna csinálniuk.
 
@@ -115,6 +119,9 @@ A két sikertelen teszt bemutató célú. Ezek nem backend-hibát jeleznek: a te
 | `npm test` | `frontend` | a frontend unit tesztek (Vitest) |
 | `npm run e2e` | `frontend` | a Cypress E2E és akadálymentességi tesztek (elindítja a tesztszervert és a frontendet is) |
 | `npm run e2e:open` | `frontend` | a Cypress ablaka, a tesztek egyenként futtathatók |
+| `npm run test:lefedettseg` | `backend`, `frontend` | kódlefedettség (9. fejezet) |
+| `npm run test:mutacios` | `frontend` | mutációs tesztelés, kb. 15 perc (10. fejezet) |
+| `npm run test:terheles` | `backend` | terheléses teszt, kb. 1,5 perc (11. fejezet) |
 
 ### 8.2 Unit tesztek (`backend/tests/*.test.js`)
 
@@ -266,6 +273,22 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 - párhuzamos rendelés az utolsó kuponra: pontosan egy sikerül
 - lemondáskor a kupon felhasználása (egyszer) visszakerül
 
+**`csomagkovetes.test.js`** – csomagkövetés (új)
+
+- feladáskor megadott csomagszám: benne van a vevő levelében és a rendelés oldalán (a szóközök kimaradnak)
+- feladás után megadott csomagszámról külön levél megy, ugyanarról másodszor nem; törölhető
+- feladás előtt megadott csomagszámról még nem megy levél
+- hibás adatok: ismeretlen futár, rossz csomagszám, `javascript:` vagy `http://` link; személyes átvételnél 400, lemondott rendelésnél 409
+
+**`fiok.test.js`** – kedvencek és mentett keresések (új, a kódlefedettség mérése után)
+
+- bejelentkezés nélkül a fiók végpontjai 401-et adnak
+- kedvencek: kétszer hozzáadva is csak egyszer, a legújabb elöl, a rejtett hirdetés kimarad, törlés; nem létező autó 404
+- mentett keresés: név és legalább egy szűrő kell, a rendezést és az ismeretlen paramétert nem mentjük
+- találatok száma, új találatok a megnézésig, átnevezés, értesítés kikapcsolása, törlés
+- legfeljebb 20 keresés menthető
+- új autónál e-mail megy annak, akinek illő mentett keresése van és nem kapcsolta ki
+
 **`keszlet-ertesites.test.js`** – „Értesíts, ha újra kapható” (új)
 
 - feliratkozás elfogyott termékre; ugyanaz a cím kétszer is csak egyszer kerül be
@@ -306,13 +329,13 @@ A tesztek a böngésző helyett jsdom-ban futnak. A szervert nem hívják meg: a
 | Fájl | Tesztek | Mit tesztel |
 | --- | :---: | --- |
 | `hitel.test.js` | 5 | törlesztőrészlet (0 Ft, kamat nélkül, kézzel számolt érték, futamidő hatása), „havi X Ft-tól” |
-| `szurok.test.js` | 10 | URL-ből szűrők, aktív szűrők száma, lista szétbontása, szűrőcímkék (tartományok, évjárat, többes érték), minden címkéhez van törlendő paraméter |
-| `webshop.test.js` | 9 | forint formázás, értékelés átlaga, készlet szövege, kompatibilitás szövege, termék URL, termék űrlap a szerver adataiból |
+| `szurok.test.js` | 13 | URL-ből szűrők, aktív szűrők száma, lista szétbontása, szűrőcímkék (tartományok, évjárat, többes érték, csak minimum vagy csak maximum, megye, telephely), minden címkéhez van törlendő paraméter |
+| `webshop.test.js` | 11 | forint formázás, értékelés átlaga, készlet szövege, kompatibilitás szövege, termék URL, üres termékűrlap alapértékei, termék űrlap a szerver adataiból (hiányzó évjárattal is) |
 | `auto.test.js` | 14 | autó űrlap (szöveggé alakítás, dátum, igen/nem, telephely), egyedi mezők, előnézet számai, elküldött adatok, formázás, műszaki adatok sorai (LE→kW, kWh, üres sorok kihagyása), Cloudinary kép méret |
 | `tarolo.test.js` | 5 | localStorage / sessionStorage írás-olvasás, hibás JSON, elérhetetlen tároló (privát mód) |
-| `api.test.js` | 4 | GET sütikkel, POST JSON törzzsel, hibaüzenet és státusz a szervertől, nem JSON hibaválasz |
-| `useSeo.test.jsx` | 3 | oldal címe, meta adatok, canonical link, noindex, JSON-LD be- és kikerül |
-| `useKosarEllenorzes.test.jsx` | 4 | üres kosárnál nincs kérés, a kosár, a módok és a kuponkód elküldése, a nem kapható termék kikerül a kosárból, hibaüzenet |
+| `api.test.js` | 4 | GET sütikkel (Content-Type fejléc nélkül), POST JSON törzzsel, hibaüzenet és státusz a szervertől, nem JSON hibaválasz |
+| `useSeo.test.jsx` | 5 | oldal címe, meta adatok, canonical link, noindex, JSON-LD be- és kikerül, alapleírás az Open Graphban, a következő oldalon eltűnő kép és canonical |
+| `useKosarEllenorzes.test.jsx` | 7 | üres kosárnál nincs kérés, a kosár, a módok és a kuponkód elküldése, a nem kapható termék kikerül a kosárból (a kapható nem), hibaüzenet, megszakított kérésnél nincs hibaüzenet, az oldal elhagyásakor a kérés megszakad |
 
 ### 8.5 E2E tesztek (`frontend/cypress/e2e/*.cy.js`)
 
@@ -326,7 +349,7 @@ A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 fe
 | `ertekelesek.cy.js` | 4 | „Értesíts, ha újra kapható” feliratkozás és e-mail a készlet feltöltésekor; értékelés a kártyán és a termékoldalon; vásárló értékel, admin jóváhagyja; elutasított értékelés nem jelenik meg |
 | `api-dokumentacio.cy.js` | 1 | a Swagger oldal betölt; bejelentkezés nélkül a profil 401, a Swagger oldalon belépve 200 (a végpontok kipróbálhatók) |
 | `fizetes.cy.js` | 2 | kártyás fizetés sikeres és lejárt esete (Stripe visszajelzés szimulálásával) |
-| `admin.cy.js` | 7 | dashboard, rendeléskezelés e-mail értesítéssel, készlet és láthatóság, kuponok létrehozása és kikapcsolása, új termék; értékesítő és vásárló jogai |
+| `admin.cy.js` | 8 | dashboard, rendeléskezelés e-mail értesítéssel, csomagkövetés (levélben és a vevő rendelésoldalán), készlet és láthatóság, kuponok létrehozása és kikapcsolása, új termék; értékesítő és vásárló jogai |
 | `mobil.cy.js` | 8 | mobil menü, kosár és pénztár telefon méreten, süti-tájékoztató |
 | `akadalymentesseg.cy.js` | 9 | axe-core ellenőrzés 35 oldalon / nézetben: nyilvános oldalak, webshop (értékelésekkel és elfogyott termékkel is), kosár (kuponnal is) és pénztár, belépés, tartalmi oldalak, 404, mobil menü, fiók fülei, az admin összes füle és a szerkesztők |
 
@@ -341,9 +364,9 @@ Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabál
 
 | Tesztcsomag | Tesztek | Sikeres | Sikertelen |
 | --- | :---: | :---: | :---: |
-| Backend (`npm test`): unit + integrációs | 124 | 122 | 2 (szándékos, T05 és T06) |
-| Frontend unit (`npm test`) | 54 | 54 | 0 |
-| E2E + akadálymentesség (`npm run e2e`) | 51 | 51 | 0 |
+| Backend (`npm test`): unit + integrációs | 134 | 132 | 2 (szándékos, T05 és T06) |
+| Frontend unit (`npm test`) | 64 | 64 | 0 |
+| E2E + akadálymentesség (`npm run e2e`) | 52 | 52 | 0 |
 
 ### 8.7 A tesztek által megtalált hibák (példák)
 
@@ -352,3 +375,41 @@ A tesztek fejlesztés közben valódi hibákat is megtaláltak. Néhány példa:
 - **Elakadó számlázás:** ha a számla kiállítása egyszer nem sikerült, a „számla készül” jelzés bent maradt az adatbázisban, így az újrapróbálás sem működött. Ezt a `webshop-szamlazas.test.js` vette észre, és javítva lett.
 - **Kijelentkezés védett oldalról:** a Fiók oldalról kijelentkezve az oldal a belépésre irányított a főoldal helyett. Ezt a Cypress kijelentkezés-tesztje mutatta ki, és javítva lett.
 - **Regisztráció:** a regisztrációs E2E teszt az e-mail-megerősítés bevezetése után elbukott, ezért a tesztet az új folyamathoz igazítottuk.
+
+## 9. Kódlefedettség
+
+A kódlefedettség azt mutatja meg, hogy a tesztek futása közben a kód hány százaléka fut le. A sorlefedettség a lefutott sorokat, az áglefedettség az `if`/`else` ágakat, a függvénylefedettség a meghívott függvényeket számolja.
+
+**Futtatás:** `npm run test:lefedettseg` a `backend` és a `frontend` mappában is. A backend a Node.js beépített mérését használja (a tesztfájlokat nem számolja bele), a frontend a Vitest `v8` mérését, a `src/lib` mappára. A frontend riportja HTML-ben is elkészül: `frontend/coverage/index.html`.
+
+### 9.1 Eredmények
+
+| Rész | Sorok | Ágak | Függvények |
+| --- | :---: | :---: | :---: |
+| Backend (unit + integrációs, 134 teszt) | **85,2%** | 77,6% | 87,0% |
+| Frontend `src/lib` (Vitest, 64 teszt) | **89,4%** | 86,3% | 88,3% |
+
+A backend fontosabb fájljai:
+
+| Fájl | Sorok | Megjegyzés |
+| --- | :---: | --- |
+| `models/*` | 97–100% | |
+| `routes/rendelesRoutes.js` | 92,1% | kosár, rendelés, admin rendeléskezelés |
+| `routes/ertekelesRoutes.js` | 96,9% | |
+| `routes/fiokRoutes.js` | 90,7% | a mérés előtt 42,5% volt (lásd 9.2) |
+| `utils/dashboard.js` | 99,0% | |
+| `utils/rendelesek.js` | 94,1% | |
+| `utils/ertesitesek.js` | 96,0% | a mérés előtt 52,0% volt |
+| `routes/authRoutes.js` | 62,2% | a regisztráció és a jelszó-visszaállítás hibaágai csak részben tesztelve |
+| `utils/fizetes.js`, `szamlazas.js`, `cloudinary.js`, `email.js` | 29–63% | **szándékosan alacsony:** a tesztek ezeket kamu függvényre cserélik, hogy ne hívják a Stripe-ot, a Billingót, a Cloudinaryt és az SMTP-t |
+| `routes/seoRoutes.js` | 24,2% | robots.txt, sitemap.xml, megosztó oldalak – ehhez nincs backend teszt |
+
+A frontendben a felületet (oldalak, komponensek) a Cypress E2E tesztek ellenőrzik, ezért a unit tesztek lefedettségét csak a `src/lib` mappára mérjük.
+
+### 9.2 Amit a mérés megmutatott
+
+- **A fiók végpontjainak nem volt backend tesztje.** A kedvencek és a mentett keresések végpontjait (`fiokRoutes.js`) csak a Cypress tesztelte, a lefedettség 42,5% volt. Az új `fiok.test.js` (6 teszt) után 90,7%.
+- **Az új autóról szóló értesítés nem volt tesztelve.** Az `ertesitesek.js` mentett keresésekre küldött e-mailje egyetlen teszten sem futott le (52,0%). Most egy teszt ellenőrzi, hogy csak az kap levelet, akinek illő keresése van és nem kapcsolta ki (96,0%).
+- **Egy hibás feltevés a tesztben:** a kedvencek tesztjébe először azt írtuk, hogy az eladott autó nem jelenik meg. A teszt elbukott, mert az eladott autó szándékosan „Elkelt” jelöléssel látszik, csak a rejtett vagy lejárt hirdetés tűnik el. A tesztet javítottuk, nem a kódot.
+
+A magas lefedettség nem jelenti, hogy a tesztek jók: egy sor lefuthat úgy is, hogy egyetlen ellenőrzés sem nézi az eredményét. Ezt méri a mutációs tesztelés (10. fejezet).

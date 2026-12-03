@@ -4,6 +4,7 @@ Használtautó-kereskedés weboldala tuning alkatrész webshoppal.
 
 - **Autókínálat:** szűrés, autó adatlap, kedvencek, összehasonlítás, mentett keresések e-mail értesítéssel, érdeklődés küldése. Ha egy kedvenc autó ára csökken, a vevő e-mailt kap, a kártyán pedig „Árcsökkenés” címke és a régi ár látszik.
 - **Webshop:** tuning alkatrészek „Melyik autódhoz?” szűréssel, vásárlói értékelésekkel és „Értesíts, ha újra kapható” funkcióval. Van kosár, kuponkód és pénztár, a fizetés lehet kártyás (Stripe), átutalásos, utánvétes vagy személyes. A rendelésekről automatikusan számla készül (Billingo), ami PDF-ben le is tölthető.
+- **Dokumentáció:** [felhasználói kézikönyv](docs/felhasznaloi_kezikonyv.md) (vásárlóknak és munkatársaknak, képernyőképekkel), [architektúra és adatbázis](docs/architektura.md) (ábrákkal), [tesztelési dokumentáció](backend/tests/tesztelesi_dokumentacio.md), API dokumentáció a `/api-docs` címen.
 - **Kereskedői felület:** dashboard (bevétel, készlet, statisztika), hirdetések, rendelések, alkatrészek, érdeklődések, telephelyek és felhasználók kezelése. Két munkatársi szerepkör van: admin és értékesítő.
 
 ## Tartalom
@@ -45,7 +46,8 @@ Veltrix/
 │   ├── middlewares/         bejelentkezés és jogosultság ellenőrzése
 │   ├── utils/               üzleti logika (dashboard, webshop, fizetés, számlázás, e-mail, takarítás…)
 │   ├── scripts/             admin létrehozása, minta-alkatrészek feltöltése
-│   └── tests/               unit, integrációs tesztek és az E2E tesztszerver
+│   └── tests/               unit, integrációs, terheléses tesztek és az E2E tesztszerver
+├── docs/                    felhasználói kézikönyv, architektúra és adatbázis
 └── frontend/
     ├── src/
     │   ├── pages/           oldalak (az admin oldalak a pages/admin mappában)
@@ -53,6 +55,7 @@ Veltrix/
     │   ├── context/         bejelentkezés, kosár, összehasonlítás állapota
     │   └── lib/             segédfüggvények (API hívás, formázás, szűrők…)
     ├── cypress/             E2E tesztek
+    ├── stryker.config.mjs   mutációs tesztelés beállításai
     └── public/_headers      biztonsági fejlécek éles tárhelyhez (Netlify / Cloudflare Pages)
 ```
 
@@ -119,6 +122,9 @@ A frontendnek egy változója van, a `VITE_API_URL` (alapból `http://localhost:
 | frontend | `npm run lint` | ESLint |
 | frontend | `npm test` | Vitest unit tesztek (`npm run test:figyel`: mentéskor újrafut) |
 | frontend | `npm run e2e` | Cypress E2E és akadálymentességi tesztek (lásd lent) |
+| backend / frontend | `npm run test:lefedettseg` | kódlefedettség mérése |
+| frontend | `npm run test:mutacios` | mutációs tesztelés (Stryker, kb. 15 perc); a riport: `frontend/reports/mutacios/index.html` |
+| backend | `npm run test:terheles` | terheléses teszt (autocannon, kb. 1,5 perc) |
 
 ## API dokumentáció (Swagger)
 
@@ -142,6 +148,9 @@ A részletes leírás és az összes teszteset: [backend/tests/tesztelesi_dokume
 | Frontend unit | `cd frontend && npm test` | a `src/lib` függvényei és hookjai (Vitest, jsdom) |
 | E2E | `cd frontend && npm run e2e` | a teljes oldal böngészőben (Cypress), benne az akadálymentességi ellenőrzés |
 | E2E felülettel | `cd frontend && npm run e2e:open` | a Cypress ablaka, a tesztek egyenként futtathatók |
+| Kódlefedettség | `npm run test:lefedettseg` (backend és frontend) | a kód hány százalékát futtatják le a tesztek |
+| Mutációs | `cd frontend && npm run test:mutacios` | a tesztek minősége: észreveszik-e a kódba tett apró hibákat (Stryker) |
+| Terheléses | `cd backend && npm run test:terheles` | hány kérést bír a szerver másodpercenként, mennyire lassul közben |
 
 - **A tesztek nem nyúlnak az éles adatokhoz.** Az integrációs és az E2E tesztek is saját, memóriában futó adatbázist indítanak. A Cloudinary, a Stripe, a Billingo és az e-mail helyett kamu függvények futnak.
 - **Szándékos hibák:** a `npm test` eredményében **2 szándékosan sikertelen** teszt van (`fail demo`). Ezek a tesztelési dokumentáció példái arra, hogy a teszt észreveszi az eltérést.
@@ -201,6 +210,8 @@ Lemondott rendelés számláját a rendszer sztornózza. Ha a számla nem kész�
 3. **Próba:** élesítés előtt érdemes egy próbarendeléssel ellenőrizni (a kuponos rendelést és a PDF letöltést is).
 
 **Számla letöltése:** a vevő a rendelés oldalán (a visszaigazoló e-mailben kapott linkkel), a munkatárs a Rendelések fülön töltheti le a számlát PDF-ben, sztornó esetén a sztornó számlát is. A PDF-et a backend a Billingótól kéri le, nálunk nincs eltárolva. Ha a Billingo még készíti, a letöltés pár másodperc múlva újrapróbálható.
+
+**Csomagkövetés:** futáros rendelésnél az admin a rendeléskártyán megadja a futárszolgálatot, a csomagszámot és (ha van) a futártól kapott követési linket. A link csak `https://` lehet. A vevő a „Rendelésed úton van” levélben, vagy ha a csomagszám később kerül be, külön levélben kapja meg; a rendelés oldalán is látja. A futárcégek követési linkjét nem a rendszer állítja elő (a formátumuk nincs hivatalosan dokumentálva), ezért kell bemásolni.
 
 **Kuponkódok**
 

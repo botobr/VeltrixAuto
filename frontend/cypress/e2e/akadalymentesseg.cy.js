@@ -82,6 +82,28 @@ describe('Akadálymentesség – fiók és admin', () => {
         cy.visszaallitas();
     });
 
+    it('rendelés oldala csomagkövetéssel, és az admin rendeléskártya', function () {
+        const api = Cypress.expose('apiUrl');
+        cy.request('POST', api + '/api/rendelesek', {
+            tetelek: [{ id: this.adatok.alkatreszek.szuro, mennyiseg: 1 }],
+            vevo: { nev: 'Kovács Bence', email: 'bence@pelda.hu', telefon: '+36 30 555 1234' },
+            szallitasiMod: 'futar', fizetesiMod: 'utanvet',
+            szallitasiCim: { iranyitoszam: '1117', varos: 'Budapest', cim: 'Fő utca 8.' },
+            szamlazasiCim: { nev: 'Kovács Bence', iranyitoszam: '1117', varos: 'Budapest', cim: 'Fő utca 8.' },
+            aszf: true,
+        }).its('body').then((rendeles) => {
+            cy.bejelentkezes('admin');
+            cy.request(api + '/api/admin/rendelesek').then((lista) => {
+                cy.request('PATCH', api + '/api/admin/rendelesek/' + lista.body.rendelesek[0]._id, {
+                    csomagkovetes: { futar: 'GLS', csomagszam: '12345678901', link: 'https://pelda.hu/kovetes' },
+                });
+            });
+            ellenoriz('/admin?lap=rendelesek');
+            cy.clearCookies();
+            ellenoriz('/rendeles/' + encodeURIComponent(rendeles.rendelesSzam) + '?kulcs=' + rendeles.kulcs);
+        });
+    });
+
     it('vásárló: fiók fülei', () => {
         cy.bejelentkezes('vasarlo');
         ellenoriz('/fiok');

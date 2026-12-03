@@ -152,7 +152,8 @@ const Aszf = () => (
             <li>
                 <strong>Házhozszállítás futárral</strong> Magyarország területén: díja {ft(DIJAK.futar)},{' '}
                 {ft(DIJAK.ingyenesSzallitasHatar)} termékérték felett (kupon esetén a kedvezménnyel csökkentett értéket nézzük) ingyenes. Készleten lévő terméknél a csomagot általában
-                1–2 munkanapon belül átadjuk a futárszolgálatnak, a kézbesítés ezt követően 1–3 munkanap.
+                1–2 munkanapon belül átadjuk a futárszolgálatnak, a kézbesítés ezt követően 1–3 munkanap. A feladáskor
+                e-mailben elküldjük a futárszolgálat nevét és a csomagszámot (ha van, a követési linket is), ezek a rendelés oldalán is megjelennek.
             </li>
             <li>
                 <strong>Személyes átvétel</strong> a kiválasztott telephelyen, díjmentesen, a nyitvatartási időben – miután

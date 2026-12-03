@@ -797,3 +797,9 @@
 .kupon-bevaltva small {
     color: var(--halvany);
 }
+
+/* linkek a rendelés oldalán (csomagkövetés, számla letöltése) – az alap kék link rosszul olvasható a sötét háttéren */
+.penztar-blokk .adatlap a {
+    color: var(--tuz-1);
+    font-weight: 600;
+}
