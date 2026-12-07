@@ -11,11 +11,14 @@
     "test:figyel": "node vitest-inditas.js",
     "test:lefedettseg": "node vitest-inditas.js run --coverage",
     "test:mutacios": "node mutacios-inditas.js",
+    "test:lighthouse": "node lighthouse-meres.js",
     "preview": "vite preview",
     "e2e": "node cypress/inditas.js",
     "e2e:open": "node cypress/inditas.js --open"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.4"
@@ -37,6 +40,7 @@
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
     "jsdom": "31.0.1",
+    "lighthouse": "^13.6.0",
     "vite": "^8.3.4",
     "vitest": "5.1.0"
   }

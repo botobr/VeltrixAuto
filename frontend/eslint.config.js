@@ -5,10 +5,10 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'cypress/screenshots', 'cypress/videos', 'cypress/downloads', 'coverage', 'reports', '.stryker-tmp']),
+  globalIgnores(['dist', 'dist-lighthouse', 'cypress/screenshots', 'cypress/videos', 'cypress/downloads', 'coverage', 'reports', '.stryker-tmp']),
   {
     files: ['**/*.{js,jsx}'],
-    ignores: ['cypress/**', 'cypress.config.js', 'vitest-inditas.js', 'mutacios-inditas.js'],
+    ignores: ['cypress/**', 'cypress.config.js', 'vitest-inditas.js', 'mutacios-inditas.js', 'lighthouse-meres.js'],
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat.recommended,

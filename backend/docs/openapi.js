@@ -244,6 +244,7 @@ p['/api/auth/email-megerosites'] = { post: vegpont({ cimke: AUTH, osszefoglalo: 
 p['/api/auth/megerosites-ujrakuldese'] = { post: vegpont({ cimke: AUTH, osszefoglalo: 'Megerősítő levél újraküldése', leiras: 'Nem árulja el, hogy létezik-e a cím.', keresTorzs: torzs(objektum({ email: szoveg('E-mail cím') }, ['email'])), hibak: [400, 429] }) };
 p['/api/auth/elfelejtett-jelszo'] = { post: vegpont({ cimke: AUTH, osszefoglalo: 'Jelszó-visszaállító levél kérése', leiras: 'Nem árulja el, hogy létezik-e a cím.', keresTorzs: torzs(objektum({ email: szoveg('E-mail cím') }, ['email'])), hibak: [400, 429] }) };
 p['/api/auth/jelszo-visszaallitas'] = { post: vegpont({ cimke: AUTH, osszefoglalo: 'Új jelszó beállítása a levélben kapott kóddal', keresTorzs: torzs(objektum({ token: szoveg('Kód'), jelszo: szoveg('Új jelszó') }, ['token', 'jelszo'])), hibak: [400] }) };
+p['/api/auth/munkamenet'] = { get: vegpont({ cimke: AUTH, osszefoglalo: 'Ki van bejelentkezve? (vendégnek felhasznalo: null)', leiras: 'Az oldal betöltésekor a frontend ezt hívja. Mindig 200-at ad, hogy a böngésző konzoljában ne jelenjen meg hiba.' }) };
 p['/api/auth/profil'] = {
     get: vegpont({ cimke: AUTH, osszefoglalo: 'A bejelentkezett felhasználó adatai és jogai', jog: 'bejelentkezes' }),
     put: vegpont({

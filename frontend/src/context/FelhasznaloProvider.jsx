@@ -10,7 +10,8 @@ export const FelhasznaloProvider = ({ children }) => {
     // oldal betöltésekor megkérdezzük a szervert, hogy be vagyunk-e jelentkezve
     useEffect(() => {
         let aktiv = true;
-        apiKeres('/auth/profil')
+        // a /auth/munkamenet vendégnek is 200-at ad (a /auth/profil 401-e hibaként jelenne meg a konzolban)
+        apiKeres('/auth/munkamenet')
             .then((data) => {
                 if (aktiv) {
                     setFelhasznalo(data.felhasznalo);

@@ -9,6 +9,12 @@ import { useSeo } from '../lib/useSeo';
 import './Home.css';
 
 const HERO_KEP = 'https://i.pinimg.com/1200x/09/e5/76/09e576c42453517d24a1cfb60145a16a.jpg';
+// ugyanez a kép kisebb méretekben: a böngésző a képernyőhöz illőt tölti le (telefonon nem kell az 1200 px-es)
+const HERO_KEP_MERETEK = [
+    'https://i.pinimg.com/474x/09/e5/76/09e576c42453517d24a1cfb60145a16a.jpg 474w',
+    'https://i.pinimg.com/736x/09/e5/76/09e576c42453517d24a1cfb60145a16a.jpg 736w',
+    HERO_KEP + ' 1200w',
+].join(', ');
 
 const ARHATAROK = [3000000, 5000000, 8000000, 12000000, 20000000, 40000000];
 
@@ -164,7 +170,7 @@ const Home = () => {
 
                 <div className="home-vizual beuszas" style={{ animationDelay: '120ms' }}>
                     <div className="home-kep" role="img" aria-label="Sportautó a Veltrix kínálatából">
-                        <img src={HERO_KEP} alt="" />
+                        <img src={HERO_KEP} srcSet={HERO_KEP_MERETEK} sizes="(max-width: 900px) 92vw, 600px" alt="" fetchPriority="high" decoding="async" />
                     </div>
                     <div className="home-lebego home-lebego-felso uveg">
                         <span className="home-lebego-ikon" aria-hidden="true"><Ikon nev="pajzs" meret={18} /></span>

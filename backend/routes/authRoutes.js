@@ -281,6 +281,20 @@ router.post('/jelszo-visszaallitas', emailLimit, async (req, res) => {
 });
 
 // a bejelentkezett felhasználó adatai
+// Ki van bejelentkezve? Az oldal betöltésekor a frontend ezt kérdezi meg.
+// Vendégnek is 200-at ad (felhasznalo: null), mert a 401-es válaszokat a böngésző hibaként naplózza.
+router.get('/munkamenet', async (req, res) => {
+    if (!req.session || !req.session.userId) {
+        return res.status(200).json({ felhasznalo: null });
+    }
+    const felhasznalo = await FelhasznaloModel.findById(req.session.userId).select('-jelszo');
+    if (!felhasznalo) {
+        return res.status(200).json({ felhasznalo: null });
+    }
+    req.session.statusz = felhasznalo.statusz;
+    return res.status(200).json({ felhasznalo: felhasznaloValasz(felhasznalo) });
+});
+
 router.get('/profil', bejelentkezesSzukseges, async (req, res) => {
     const felhasznalo = await FelhasznaloModel.findById(req.session.userId).select('-jelszo');
     if (!felhasznalo) {

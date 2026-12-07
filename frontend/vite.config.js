@@ -20,8 +20,9 @@ const cspSzabaly = (apiOrigin) => {
     "default-src 'self'",
     "script-src 'self'",
     // a diagramok méretét style attribútummal adjuk meg, ezért kell az unsafe-inline
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    // a betűtípusok a saját oldalról jönnek (@fontsource)
+    "font-src 'self'",
     // képek: Cloudinary, feltöltés előtti előnézet (data:, blob:), a főoldali kép
     "img-src 'self' data: blob: https://res.cloudinary.com https://i.pinimg.com",
     "connect-src 'self' " + apiOrigin,
@@ -58,6 +59,16 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), cspMeta(new URL(apiUrl).origin)],
+    build: {
+      // A kis betűtípusfájlokat a Vite alapból data: URL-ként beágyazná, de ezt a CSP (font-src 'self') tiltja.
+      // Ezért a fontok mindig külön fájlba kerülnek (a többi fájlnál marad az alapbeállítás).
+      assetsInlineLimit: (fajl) => {
+        if (/\.(woff2?|ttf|otf)$/.test(fajl)) {
+          return false
+        }
+        return undefined
+      },
+    },
     server: {
       headers: BIZTONSAGI_FEJLECEK,
       proxy: {
@@ -66,8 +77,14 @@ export default defineConfig(({ mode }) => {
         '/megosztas': backend,
       },
     },
+    // a `vite preview` ugyanígy továbbítja ezeket (pl. a Lighthouse-mérésnél kell a robots.txt)
     preview: {
       headers: BIZTONSAGI_FEJLECEK,
+      proxy: {
+        '/robots.txt': backend,
+        '/sitemap.xml': backend,
+        '/megosztas': backend,
+      },
     },
     // unit tesztek (Vitest): npm test
     test: {

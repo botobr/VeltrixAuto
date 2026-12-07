@@ -370,7 +370,8 @@ select.bemenet option {
     color: var(--halvany);
     display: grid;
     gap: 16px;
-    min-height: 55vh;
+    /* a teljes képernyőt kitölti, így a lábléc nem látszik, és a tartalom megjelenésekor nem ugrik le (CLS) */
+    min-height: 100vh;
     place-items: center;
     place-content: center;
 }

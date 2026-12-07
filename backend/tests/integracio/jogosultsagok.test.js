@@ -81,6 +81,19 @@ test('jogosultsági mátrix: vendég, vásárló, értékesítő, admin', async 
     assert.deepEqual(hibak, []);
 });
 
+test('/auth/munkamenet: vendégnek 200 és null, bejelentkezve a felhasználó a jogaival', async () => {
+    const vendeg = await k.kliens().get('/auth/munkamenet');
+    assert.equal(vendeg.status, 200);
+    assert.equal(vendeg.adat.felhasznalo, null);
+
+    const ertekesito = await k.bejelentkezve('ertekesito');
+    const belepve = await ertekesito.get('/auth/munkamenet');
+    assert.equal(belepve.status, 200);
+    assert.equal(belepve.adat.felhasznalo.email, ertekesito.user.email);
+    assert.ok(belepve.adat.felhasznalo.jogok.includes('kezelofelulet'));
+    assert.equal(belepve.adat.felhasznalo.jelszo, undefined);
+});
+
 test('/auth/profil: a jogok listája a szerepkörhöz igazodik', async () => {
     const ertekesito = await k.bejelentkezve('ertekesito');
     const admin = await k.bejelentkezve('admin');

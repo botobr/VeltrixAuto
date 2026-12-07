@@ -358,7 +358,6 @@ const Adatkezeles = () => (
             <li>Stripe Payments Europe Ltd. (Írország) – online bankkártyás fizetés; a kártyaadatokat önálló adatkezelőként kezeli, azok hozzánk nem jutnak el;</li>
             <li>futárszolgálat (házhozszállításnál a címzett neve, címe és telefonszáma a kézbesítéshez);</li>
             <li>Billingo Technologies Zrt. – számlázó szolgáltató (a számla kiállításához szükséges adatok: név, számlázási cím, adószám, e-mail-cím);</li>
-            <li>Google Fonts (betűtípusok betöltése – ennek során az IP-cím a Google szervereihez jut);</li>
             <li>OpenStreetMap (csak ha a térkép betöltésére kattint).</li>
         </ul>
         <p>
@@ -408,7 +407,7 @@ const Cookie = () => (
         </div>
         <h2>Külső szolgáltatások</h2>
         <p>
-            A betűtípusokat a Google Fonts szolgáltatásból töltjük be (sütit nem helyez el, de az IP-cím a Google-hoz jut).
+            A betűtípusokat a saját szerverünkről töltjük be, külső szolgáltató nem kap róla adatot.
             A telephelyek térképe csak külön kattintásra töltődik be az OpenStreetMap szervereiről. A Facebook- és
             Messenger-megosztás gomb csak rákattintáskor lép kapcsolatba a Facebookkal. Online kártyás fizetésnél a fizetés a
             Stripe saját oldalán történik, amely a saját sütijeit a Stripe tájékoztatója szerint használja.
