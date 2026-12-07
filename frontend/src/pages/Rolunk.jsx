@@ -66,6 +66,7 @@ const telephelyStrukturaltAdat = (telephely) => {
 // a Rólunk oldal
 const Rolunk = () => {
     const [telephelyek, setTelephelyek] = useState(null);
+    const [adatlistaNyitva, setAdatlistaNyitva] = useState(false);
 
     let jsonLd;
     if (telephelyek && telephelyek.length > 0) {
@@ -99,6 +100,40 @@ const Rolunk = () => {
                     adatlappal, valós képekkel és őszinte leírással.
                 </p>
             </header>
+
+            <section className="tartalom-szekcio auto-hirdetes-tajekoztato" aria-labelledby="auto-hirdetes-cim">
+                <div className="uveg auto-hirdetes-doboz">
+                    <span className="auto-hirdetes-ikon" aria-hidden="true"><Ikon nev="auto" meret={24} /></span>
+                    <div className="auto-hirdetes-szoveg">
+                        <p className="felirat">Autóhirdetés nálunk</p>
+                        <h2 id="auto-hirdetes-cim">A hirdetést mi töltjük fel</h2>
+                        <p>Ha nálunk szeretnéd hirdetni az autódat, a hirdetés összeállítását és feltöltését mi intézzük. Küldd el nekünk az alábbi adatokat és az autóról készült képeket.</p>
+                        <button
+                            className="auto-hirdetes-reszletek-gomb"
+                            type="button"
+                            aria-expanded={adatlistaNyitva}
+                            aria-controls="auto-hirdetes-adatlista"
+                            onClick={() => setAdatlistaNyitva((nyitva) => !nyitva)}
+                        >
+                            {adatlistaNyitva ? 'Adatlista bezárása' : 'Pontosan milyen adatokra van szükség?'}
+                            <span aria-hidden="true">{adatlistaNyitva ? '−' : '+'}</span>
+                        </button>
+                        {adatlistaNyitva && (
+                            <div className="auto-hirdetes-adatlista" id="auto-hirdetes-adatlista">
+                                <p className="auto-hirdetes-kepek"><strong>Fényképek csatolása is szükséges.</strong> Küldj képeket az autó külsejéről, utasteréről, műszerfaláról, motorteréről, csomagteréről, valamint az esetleges sérülésekről.</p>
+                                <div className="auto-hirdetes-adatcsoportok">
+                                    <div><h3>Alapadatok</h3><p>Márka, modell, évjárat, vételár, kilométeróra-állás, kivitel (karosszéria), szín, származási hely.</p></div>
+                                    <div><h3>Műszaki adatok</h3><p>Üzemanyag, sebességváltó, hajtás, teljesítmény, hengerűrtartalom, vegyes fogyasztás, CO₂-kibocsátás, ajtók és ülések száma.</p></div>
+                                    <div><h3>Előélet és állapot</h3><p>Első forgalomba helyezés, műszaki vizsga érvényessége, korábbi tulajdonosok száma, garancia, szervizkönyv, sérülésmentesség, alvázszám (VIN).</p></div>
+                                    <div><h3>Felszereltség és leírás</h3><p>Az autó extrái, felszereltsége, állapota, előélete, ismert hibái és minden fontos egyedi jellemzője.</p></div>
+                                    <div><h3>Kapcsolat és megtekintés</h3><p>Kapcsolattartó neve és telefonszáma, valamint az autó megtekintési helye, ha van ilyen preferenciád.</p></div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    <a className="gomb gomb-fo" href={'mailto:' + CEG.email + '?subject=' + encodeURIComponent('Autóhirdetés – járműadatok')}>Adatok elküldése e-mailben</a>
+                </div>
+            </section>
 
             <section className="tartalom-szekcio">
                 <div className="ertek-racs">

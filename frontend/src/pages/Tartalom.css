@@ -33,6 +33,119 @@
     padding-top: clamp(40px, 6vw, 72px);
 }
 
+.auto-hirdetes-tajekoztato {
+    padding-top: 0;
+}
+
+.auto-hirdetes-doboz {
+    align-items: center;
+    background:
+        radial-gradient(ellipse at 0% 50%, rgba(201, 154, 53, 0.18), transparent 58%),
+        var(--panel);
+    border: 1px solid rgba(201, 154, 53, 0.42);
+    border-radius: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: clamp(22px, 4vw, 34px);
+}
+
+.auto-hirdetes-ikon {
+    align-items: center;
+    background: rgba(201, 154, 53, 0.16);
+    border: 1px solid rgba(201, 154, 53, 0.3);
+    border-radius: 16px;
+    color: var(--tuz-2);
+    display: flex;
+    flex: none;
+    height: 52px;
+    justify-content: center;
+    width: 52px;
+}
+
+.auto-hirdetes-szoveg {
+    flex: 1 1 360px;
+}
+
+.auto-hirdetes-szoveg .felirat {
+    margin: 0 0 6px;
+}
+
+.auto-hirdetes-szoveg h2 {
+    font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+    margin: 0 0 8px;
+}
+
+.auto-hirdetes-szoveg > p:not(.felirat) {
+    color: var(--halvany);
+    line-height: 1.65;
+    margin: 0;
+    max-width: 720px;
+}
+
+.auto-hirdetes-reszletek-gomb {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--tuz-2);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-weight: 700;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 0;
+    text-align: left;
+}
+
+.auto-hirdetes-reszletek-gomb:hover {
+    color: var(--szoveg);
+}
+
+.auto-hirdetes-reszletek-gomb:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--tuz-2);
+    outline-offset: 4px;
+}
+
+.auto-hirdetes-reszletek-gomb span {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.auto-hirdetes-adatlista {
+    border-top: 1px solid var(--vonal);
+    margin-top: 20px;
+    padding-top: 18px;
+}
+
+.auto-hirdetes-kepek {
+    background: rgba(201, 154, 53, 0.1);
+    border-radius: 12px;
+    color: var(--szoveg);
+    line-height: 1.65;
+    margin: 0 0 18px;
+    padding: 14px 16px;
+}
+
+.auto-hirdetes-adatcsoportok {
+    display: grid;
+    gap: 16px 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.auto-hirdetes-adatcsoportok h3 {
+    font-size: 0.96rem;
+    margin: 0 0 5px;
+}
+
+.auto-hirdetes-adatcsoportok p {
+    color: var(--halvany);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
 .ertek-racs {
     display: grid;
     gap: 16px;
