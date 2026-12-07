@@ -169,6 +169,12 @@ const Aszf = () => (
 
         <h2>9. Elállási jog (14 nap)</h2>
         <p>
+            <strong>Lemondás a feladás előtt.</strong> Amíg a csomagot nem adtuk át a futárnak (illetve személyes átvételnél
+            nem jeleztük, hogy átvehető), a rendelés oldalán a vásárló maga is lemondhatja a rendelést. Kártyás fizetésnél az
+            összeget automatikusan visszatérítjük a fizetéshez használt kártyára, átutalásnál visszautaljuk. A lemondás után az
+            elállási jog gyakorlására már nincs szükség.
+        </p>
+        <p>
             A fogyasztó a szerződéstől <strong>14 napon belül indokolás nélkül elállhat</strong>. Az elállási határidő a termék
             – több termék külön szállítása esetén az utolsó termék – átvételének napjától számít. Az elállási jog a szerződés
             megkötése és a termék átvétele közötti időszakban is gyakorolható.
@@ -284,7 +290,7 @@ const Adatkezeles = () => (
                 <tbody>
                     <tr>
                         <td>Felhasználói fiók</td>
-                        <td>név, e-mail-cím, jelszó (titkosított lenyomatként), kedvencek, mentett keresések</td>
+                        <td>név, e-mail-cím, jelszó (titkosított lenyomatként), kedvencek, mentett keresések; ha kéri, a pénztárban mentett telefonszám, szállítási és számlázási cím</td>
                         <td>a fiókhoz kötött szolgáltatások nyújtása (pl. értesítés a kedvenc autó árcsökkenéséről, ami a fiókban kikapcsolható) – szerződés teljesítése (GDPR 6. cikk (1) b))</td>
                         <td>a fiók törléséig</td>
                     </tr>

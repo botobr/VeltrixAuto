@@ -133,6 +133,9 @@ describe('Webshop – kosár és rendelés', () => {
         kosarba('Sport levegőszűrő betét');
         cy.visit('/penztar');
         cy.contains('A fiókodba mentett adataidat betöltöttük').should('be.visible');
+        // közvetlen oldalbetöltésnél is ki kell tölteni (ez egyszer nem sikerült: az űrlap a fiók adatai előtt jelent meg)
+        cy.mezo('Teljes név').should('have.value', 'Vásárló Vilma');
+        cy.mezo('E-mail').should('have.value', 'vasarlo@teszt.hu');
         cy.mezo('Telefonszám').should('have.value', '+36 30 555 1234');
         cy.contains('.valasztas', 'Házhozszállítás futárral').click();
         cy.mezo('Település').should('have.value', 'Budapest');

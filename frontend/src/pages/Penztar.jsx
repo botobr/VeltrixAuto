@@ -49,8 +49,8 @@ const ugyanazACim = (a, b) => {
     return a.iranyitoszam === b.iranyitoszam && a.varos === b.varos && a.cim === b.cim;
 };
 
-// a pénztár oldal (rendelés leadása)
-const Penztar = () => {
+// a pénztár oldal tartalma (rendelés leadása)
+const PenztarTartalom = () => {
     const { felhasznalo } = useFelhasznalo();
     const { tetelek, urites, kuponKod } = useKosar();
     const navigate = useNavigate();
@@ -318,6 +318,16 @@ const Penztar = () => {
             </form>
         </main>
     );
+};
+
+// Megvárjuk, amíg kiderül, ki van bejelentkezve: a mezők kezdőértéke (név, e-mail, mentett címek)
+// a felhasználó adataiból jön, és ha előbb jelenne meg az űrlap, üresen maradnának.
+const Penztar = () => {
+    const { betoltes } = useFelhasznalo();
+    if (betoltes) {
+        return <main className="betoltes" aria-live="polite"><span className="porgo" aria-hidden="true" />Pénztár betöltése…</main>;
+    }
+    return <PenztarTartalom />;
 };
 
 export default Penztar;
