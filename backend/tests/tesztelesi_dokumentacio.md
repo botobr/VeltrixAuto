@@ -351,7 +351,7 @@ A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 fe
 | `fizetes.cy.js` | 2 | kártyás fizetés sikeres és lejárt esete (Stripe visszajelzés szimulálásával) |
 | `admin.cy.js` | 8 | dashboard, rendeléskezelés e-mail értesítéssel, csomagkövetés (levélben és a vevő rendelésoldalán), készlet és láthatóság, kuponok létrehozása és kikapcsolása, új termék; értékesítő és vásárló jogai |
 | `mobil.cy.js` | 8 | mobil menü, kosár és pénztár telefon méreten, süti-tájékoztató |
-| `akadalymentesseg.cy.js` | 9 | axe-core ellenőrzés 35 oldalon / nézetben: nyilvános oldalak, webshop (értékelésekkel és elfogyott termékkel is), kosár (kuponnal is) és pénztár, belépés, tartalmi oldalak, 404, mobil menü, fiók fülei, az admin összes füle és a szerkesztők |
+| `akadalymentesseg.cy.js` | 10 | axe-core ellenőrzés 37 oldalon / nézetben: nyilvános oldalak, webshop (értékelésekkel és elfogyott termékkel is), kosár (kuponnal is) és pénztár, a vevő rendelésoldala csomagkövetéssel, belépés, tartalmi oldalak, 404, mobil menü, fiók fülei, az admin összes füle (a rendeléskártyával is) és a szerkesztők |
 
 Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabály × oldal), mind javítva lett:
 
@@ -366,7 +366,7 @@ Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabál
 | --- | :---: | :---: | :---: |
 | Backend (`npm test`): unit + integrációs | 134 | 132 | 2 (szándékos, T05 és T06) |
 | Frontend unit (`npm test`) | 64 | 64 | 0 |
-| E2E + akadálymentesség (`npm run e2e`) | 52 | 52 | 0 |
+| E2E + akadálymentesség (`npm run e2e`) | 53 | 53 | 0 |
 
 ### 8.7 A tesztek által megtalált hibák (példák)
 
@@ -413,3 +413,103 @@ A frontendben a felületet (oldalak, komponensek) a Cypress E2E tesztek ellenőr
 - **Egy hibás feltevés a tesztben:** a kedvencek tesztjébe először azt írtuk, hogy az eladott autó nem jelenik meg. A teszt elbukott, mert az eladott autó szándékosan „Elkelt” jelöléssel látszik, csak a rejtett vagy lejárt hirdetés tűnik el. A tesztet javítottuk, nem a kódot.
 
 A magas lefedettség nem jelenti, hogy a tesztek jók: egy sor lefuthat úgy is, hogy egyetlen ellenőrzés sem nézi az eredményét. Ezt méri a mutációs tesztelés (10. fejezet).
+
+## 10. Mutációs tesztelés
+
+A mutációs tesztelés a **tesztek minőségét** méri. A Stryker apró hibákat tesz a kódba (ezek a „mutánsok”), például `<=` helyett `<`, `true` helyett `false`, egy feltétel helyett `true`, vagy kitöröl egy utasítást. Minden mutánsra lefuttatja a teszteket:
+
+- ha valamelyik teszt elbukik, a mutánst **elkapták** (killed) – a tesztek észrevették a hibát;
+- ha minden teszt átmegy, a mutáns **túlélt** (survived) – ott a tesztek nem ellenőriznek elég alaposan;
+- a **mutációs pontszám** az elkapott mutánsok aránya.
+
+**Futtatás:** `npm run test:mutacios` a `frontend` mappában (kb. 15–18 perc, 4 párhuzamos folyamattal). A vizsgált kód a `src/lib` mappa, mert a unit tesztek ezt tesztelik. A HTML riport a `frontend/reports/mutacios/index.html` fájlban készül el, ott soronként látszik minden mutáns. Eszköz: Stryker 10 a `@stryker-mutator/vitest-runner` bővítménnyel. Windowson a `mutacios-inditas.js` indítja, a kisbetűs meghajtójel miatt (ugyanaz a gond, mint a Vitestnél).
+
+### 10.1 Első futás
+
+| | Érték |
+| --- | :---: |
+| Mutánsok száma | 1329 |
+| Elkapott | 650 |
+| Túlélt | 558 |
+| Le sem futott kód (nincs teszt rá) | 95 |
+| Mutációs pontszám | **49,9%** |
+
+Ugyanerre a kódra a **sorlefedettség 89%** volt. A különbség azt mutatja, hogy a tesztek sok kódot lefuttatnak, de nem mindent ellenőriznek.
+
+A túlélők típus szerint: 365 szövegcsere (pl. egy felirat vagy hibaüzenet átírása), 73 tömb kiürítése, 47 feltétel, 34 objektum, 17 logikai érték, 7 kitörölt utasításblokk, 5 logikai operátor, 4 aritmetikai és 3 összehasonlító operátor. A szövegcserék nagy része a `src/lib/auto.js` mezőfeliratai, ezek kevésbé fontosak. A `ceg.js` és az `autoValasztasiLehetosegek.js` csak állandó adatot tartalmaz, ezeket a második futástól kihagytuk.
+
+### 10.2 Amit a túlélők megmutattak, és a javítás
+
+A logikai túlélőkre (feltétel, összehasonlítás, utasítás törlése) célzott teszteket írtunk:
+
+| Túlélő mutáns | Mit jelentett | Új ellenőrzés |
+| --- | --- | --- |
+| `api.js`: `if (opciok.body !== undefined)` → `if (true)` | GET kérésnél is elküldenénk a `Content-Type` fejlécet, és egy teszt sem nézte | GET kérésnél nincs fejléc |
+| `szurok.js`: `minAr \|\| maxAr` → `minAr && maxAr` | ha csak minimum vagy csak maximum ár van, eltűnne a szűrőcímke | csak minimum / csak maximum ár |
+| `szurok.js`: a megye és a telephely címke kitörlése | ezekre egyáltalán nem volt teszt | megye- és telephelycímke |
+| `webshop.js`: `univerzalis: false` → `true` | az új termék alapból „univerzális” lenne | az üres űrlap alapértékei |
+| `useSeo.js`: `leiras \|\| ALAP_LEIRAS` → `leiras && …` | leírás nélküli oldalon üres lenne a megosztási leírás | alapleírás az Open Graphban |
+| `useSeo.js`: a régi meta törlésének kitörlése | oldalváltáskor bent maradna az előző oldal képe | a következő oldalon eltűnik |
+| `useKosarEllenorzes.js`: `error.name !== 'AbortError'` → `true` | oldalváltáskor (megszakított kérésnél) hibaüzenet jelenne meg | megszakított kérésnél nincs hiba |
+| `useKosarEllenorzes.js`: a kérés megszakításának kitörlése | az elhagyott oldal kérése tovább futna | az oldal elhagyásakor a kérés megszakad |
+| `useKosarEllenorzes.js`: az üres kosár ellenőrzésének kitörlése | a teszt túl korán nézett (a kérés 200 ms késéssel menne) | a teszt kivárja a késleltetést |
+
+### 10.3 Második futás
+
+| Fájl | Első futás | Második futás |
+| --- | :---: | :---: |
+| `useKosarEllenorzes.js` | 67,4% | **91,8%** |
+| `useSeo.js` | 75,0% | **90,6%** |
+| `hitel.js` | 95,5% | 95,5% |
+| `tarolo.js` | 88,9% | 88,9% |
+| `api.js` | 64,3% | 67,9% |
+| `szurok.js` | 61,6% | 65,5% |
+| `webshop.js` | 59,5% | 62,7% |
+| `auto.js` | 39,2% | 39,2% (főleg mezőfeliratok) |
+| **Összesen** (1273 mutáns) | 49,9% | **54,8%** |
+
+A frontend unit tesztek száma közben 54-ről 64-re nőtt.
+
+### 10.4 Egyenértékű és megmaradt mutánsok
+
+- **Egyenértékű mutáns:** a `hitel.js`-ben a `hitelosszeg <= 0` → `hitelosszeg < 0` csere túlélt, de ez nem a tesztek hibája. 0 Ft hitelnél a képlet amúgy is 0-t ad, így a program ugyanúgy működik. Az ilyen mutánst egyik teszt sem tudja elkapni.
+- **Hasonló eset a `useSeo.js`-ben:** a JSON-LD nélküli oldalon a `JSON.stringify(undefined)` üres értéket ad, ezért ott a feltétel elhagyása nem változtat semmin.
+- **Megmaradt:** az `api.js` első sora a környezeti változóból (`VITE_API_URL`) leveszi a záró `/` jelet. Ez a modul betöltésekor egyszer fut le, a tesztben nehezen állítható be. A `useSeo.js`-ben a „ha még nincs meta címke, hozd létre” feltétel mutánsa egy második, ugyanolyan címkét hozna létre; erre még írható teszt.
+- **Tanulság:** a pontszámot nem érdemes 100%-ig hajszolni, mert a szövegcserék és az egyenértékű mutánsok miatt ez nem is lehetséges. A logikai túlélőket viszont érdemes egyenként megnézni, mert ezek valódi hiányt mutatnak.
+
+## 11. Terheléses teszt
+
+A terheléses teszt azt méri, hány kérést bír a szerver másodpercenként, és mennyire lassul közben.
+
+**Futtatás:** `npm run test:terheles` a `backend` mappában (kb. 1,5 perc). A `backend/tests/terheles/terheles.js`:
+
+- saját, memóriában futó MongoDB-t indít (az éles adatokhoz nem nyúl), és feltölti 300 autóval és 200 alkatrésszel;
+- a szervert külön folyamatban indítja, hogy a terhelést küldő program ne lassítsa;
+- minden végpontot **10 másodpercig terhel, 20 egyidejű kapcsolattal** (eszköz: autocannon 8);
+- a kéréskorlátozók számlálóit közben folyamatosan nullázza, különben a szerver a terhelést támadásnak látná, és 429-es választ adna (ami élesben a kívánt működés).
+
+**Elvárás:** egyetlen hibás válasz se legyen, és a kérések 99%-a 1 másodpercen belül megérkezzen. A program sikertelen kilépési kóddal áll le, ha valamelyik végpont nem felel meg.
+
+### 11.1 Eredmények
+
+Gép: Intel Core i3-8100 (4 szál), Node.js 24; a szerver, az adatbázis és a terhelést küldő program ugyanazon a gépen futott.
+
+| Végpont | Kérés/s (átlag) | Válaszidő p50 (ms) | p97,5 (ms) | p99 (ms) | Összes kérés | Hibás | Eredmény |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Állapot (`/api/health`) | 6104 | 2 | 6 | 8 | 67 137 | 0 | megfelelt |
+| Kínálat, 1. oldal | 232 | 84 | 105 | 113 | 2 318 | 0 | megfelelt |
+| Kínálat szűrve (BMW, max. 5 M Ft) | 240 | 81 | 107 | 124 | 2 401 | 0 | megfelelt |
+| Autó adatlap | 306 | 63 | 87 | 133 | 3 057 | 0 | megfelelt |
+| Webshop: „Melyik autódhoz?” | 314 | 60 | 94 | 111 | 3 136 | 0 | megfelelt |
+| Kosár ellenőrzése (POST) | 572 | 33 | 42 | 49 | 5 722 | 0 | megfelelt |
+
+A p50 a medián válaszidő (a kérések fele ennél gyorsabb), a p99 azt mutatja, hogy a kérések 99%-a ennyi idő alatt megjött.
+
+### 11.2 Értékelés
+
+- **Minden végpont megfelelt:** 83 771 kérésből egy sem volt hibás, és a leglassabb végpont 99. percentilise is 133 ms volt.
+- Az adatbázis nélküli `/api/health` több mint 6000 kérést bír másodpercenként. Ez mutatja, mennyit visz el maga az Express és a biztonsági köztes rétegek (helmet, munkamenet); a többi végpontnál az adatbázis-lekérdezés a meghatározó.
+- **A kínálat a leglassabb** (kb. 230 kérés/s). Egy kérés két lekérdezést futtat (a találatok száma és az oldal autói), rendez, és a telephelyet is betölti. Ha élesben lassú lenne, erre lehetne gyorsítótárat tenni.
+- **A kosár ellenőrzése gyors** (572 kérés/s), mert csak a kosárban lévő néhány terméket kérdezi le azonosító alapján.
+- **Korlátok:** élesben az adatbázis (MongoDB Atlas) a hálózaton keresztül érhető el, ami kérésenként néhányszor 10 ms-mal növeli a válaszidőt. A mérés ugyanazon a gépen futott, ezért az eredmény a szerver saját teljesítményét mutatja, nem a felhasználó által tapasztalt sebességet. Egy átlagos kis webshop forgalma (másodpercenként néhány kérés) ennek csak töredéke.
+
