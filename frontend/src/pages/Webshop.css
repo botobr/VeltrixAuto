@@ -799,6 +799,28 @@
 }
 
 /* linkek a rendelés oldalán (csomagkövetés, számla letöltése) – az alap kék link rosszul olvasható a sötét háttéren */
+.rendeles-lemondas {
+    border-top: 1px solid var(--vonal);
+    display: grid;
+    gap: 10px;
+    padding-top: 14px;
+}
+
+.rendeles-lemondas p {
+    margin: 0;
+}
+
+.rendeles-lemondas-gombok {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rendeles-lemondas-gomb {
+    color: var(--halvany);
+    justify-self: center;
+}
+
 .penztar-blokk .adatlap a {
     color: var(--tuz-1);
     font-weight: 600;

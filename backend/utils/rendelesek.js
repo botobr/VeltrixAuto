@@ -129,15 +129,18 @@ const vevoErtesites = (rendeles, kulcs, targy, bevezeto) => {
     });
 };
 
-// e-mail a boltnak az új rendelésről (az ERTESITESI_EMAIL címekre, vagy az adminoknak)
-const boltErtesites = async (rendeles) => {
-    let cimzettek = [];
+// kinek szólnak a bolt értesítései (az ERTESITESI_EMAIL címek, vagy az adminok)
+const boltCimzettek = async () => {
     if (process.env.ERTESITESI_EMAIL) {
-        cimzettek = process.env.ERTESITESI_EMAIL.split(',').map((cim) => cim.trim());
-    } else {
-        const adminok = await FelhasznaloModel.find({ statusz: 'admin' }).select('email');
-        cimzettek = adminok.map((admin) => admin.email);
+        return process.env.ERTESITESI_EMAIL.split(',').map((cim) => cim.trim());
     }
+    const adminok = await FelhasznaloModel.find({ statusz: 'admin' }).select('email');
+    return adminok.map((admin) => admin.email);
+};
+
+// e-mail a boltnak az új rendelésről
+const boltErtesites = async (rendeles) => {
+    const cimzettek = await boltCimzettek();
 
     let megjegyzes = '';
     if (rendeles.vevoMegjegyzes) {
@@ -261,15 +264,28 @@ const szamlaSztornozasa = async (rendeles) => {
 // Rendelés lemondása:
 // 1. ha kártyával már kifizették, a Stripe-on visszautaljuk az összeget
 //    (ha ez nem sikerül, hibát dob, és a rendelés NEM lesz lemondva)
-// 2. lemondott státusz, készlet visszaadása
-// 3. ha volt számla, sztornózzuk
-const lemondas = async (rendeles, megjegyzes) => {
+// 2. ha még nem fizették ki, a nyitott Stripe fizetési oldalt lezárjuk (fizetesLezarasa)
+// 3. lemondott státusz, készlet visszaadása
+// 4. ha volt számla, sztornózzuk
+// Ha a fizetési oldal már amúgy is lejárt (pl. a Stripe jelezte), a fizetesLezarasa legyen false.
+const lemondas = async (rendeles, megjegyzes, { fizetesLezarasa = true } = {}) => {
     const kartyavalFizetve = rendeles.fizetes.mod === 'kartya' && rendeles.fizetes.statusz === 'fizetve';
     const marVisszateritve = rendeles.fizetes.visszaterites && rendeles.fizetes.visszaterites.id;
     if (kartyavalFizetve && !marVisszateritve) {
         const visszaterites = await fizetes.visszaterites(rendeles.fizetes.munkamenetId);
         rendeles.fizetes.visszaterites = { id: visszaterites.id, osszeg: visszaterites.osszeg, ekkor: new Date() };
         megjegyzes = megjegyzes + ' A kártyás fizetés összegét visszatérítettük.';
+    }
+
+    // Ha még nem fizetett, lezárjuk a fizetési oldalt. Ha ez nem sikerül, attól még lemondjuk:
+    // egy később mégis beérkező fizetést a webhook automatikusan visszatérít.
+    const fizetesreVar = rendeles.fizetes.mod === 'kartya' && rendeles.fizetes.statusz !== 'fizetve' && rendeles.fizetes.munkamenetId;
+    if (fizetesLezarasa && fizetesreVar) {
+        try {
+            await fizetes.munkamenetLezarasa(rendeles.fizetes.munkamenetId);
+        } catch (error) {
+            console.error('A fizetési oldal lezárása nem sikerült (' + rendeles.rendelesSzam + '): ' + error.message);
+        }
     }
 
     rendeles.statusz = 'lemondva';
@@ -306,7 +322,32 @@ const lemondasSzovege = (rendeles, ok) => {
     return szoveg;
 };
 
+// e-mail a boltnak, ha a vevő maga mondta le a rendelést
+const vevoiLemondasErtesites = async (rendeles, ok) => {
+    try {
+        const sorok = [
+            'A vevő lemondta a rendelést: ' + rendeles.rendelesSzam,
+            'Vevő: ' + rendeles.vevo.nev + ', ' + rendeles.vevo.email,
+        ];
+        if (ok) {
+            sorok.push('Indoklás: ' + ok);
+        }
+        sorok.push('');
+        sorok.push(tetelekSzoveg(rendeles));
+        sorok.push('');
+        sorok.push('A készlet visszakerült. Részletek: ' + oldalUrl() + '/admin?lap=rendelesek');
+        await emailKuldes({
+            cimzett: await boltCimzettek(),
+            targy: 'Lemondott rendelés: ' + rendeles.rendelesSzam,
+            szoveg: sorok.join('\n'),
+        });
+    } catch (error) {
+        console.error('Bolt értesítése sikertelen: ' + error.message);
+    }
+};
+
 module.exports = {
+    vevoiLemondasErtesites,
     FUTAROK,
     csomagkovetesEllenorzese,
     ft,

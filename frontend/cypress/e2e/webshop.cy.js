@@ -115,6 +115,64 @@ describe('Webshop – kosár és rendelés', () => {
         });
     });
 
+    it('mentett címek: bejelentkezve a következő rendelésnél kitöltve, a fiókban törölhető', () => {
+        cy.bejelentkezes('vasarlo');
+        cy.visit('/alkatreszek');
+        kosarba('Sport levegőszűrő betét');
+        cy.visit('/penztar');
+        cy.mezo('Telefonszám').type('+36 30 555 1234');
+        futarCim();
+        cy.contains('.valasztas', 'Utánvét').click();
+        cy.contains('label', 'címeim mentése').find('input').should('be.checked');
+        cy.contains('label', 'Elfogadom az').find('input').check();
+        cy.contains('button', 'Megrendelem – fizetési kötelezettséggel').click();
+        cy.contains('h1', 'Köszönjük a').should('be.visible');
+
+        // második rendelés: minden ki van töltve
+        cy.visit('/alkatreszek');
+        kosarba('Sport levegőszűrő betét');
+        cy.visit('/penztar');
+        cy.contains('A fiókodba mentett adataidat betöltöttük').should('be.visible');
+        cy.mezo('Telefonszám').should('have.value', '+36 30 555 1234');
+        cy.contains('.valasztas', 'Házhozszállítás futárral').click();
+        cy.mezo('Település').should('have.value', 'Budapest');
+        cy.mezo('Utca, házszám').should('have.value', 'Október huszonharmadika utca 8.');
+
+        // a fiókban törölhető
+        cy.visit('/fiok?lap=profil');
+        cy.contains('.profil-blokk', 'Mentett pénztári adatok').within(() => {
+            cy.contains('Október huszonharmadika utca 8.').should('be.visible');
+            cy.contains('button', 'Mentett adatok törlése').click();
+            cy.contains('Nincs mentett címed').should('be.visible');
+        });
+    });
+
+    it('lemondás a vevő részéről: a rendelés oldalán, indoklással; a bolt e-mailt kap', () => {
+        cy.visit('/alkatreszek');
+        kosarba('Sport levegőszűrő betét');
+        cy.visit('/kosar');
+        cy.contains('a', 'Tovább a pénztárhoz').click();
+        elerhetosegKitoltese();
+        futarCim();
+        cy.contains('.valasztas', 'Utánvét').click();
+        cy.contains('label', 'Elfogadom az').find('input').check();
+        cy.contains('button', 'Megrendelem – fizetési kötelezettséggel').click();
+        cy.contains('h1', 'Köszönjük a').should('be.visible');
+
+        cy.contains('button', 'Rendelés lemondása').click();
+        cy.mezo('Indoklás').type('Rossz méretet rendeltem.');
+        cy.contains('button', 'Igen, lemondom').click();
+        cy.contains('h1', 'A rendelés lemondva').should('be.visible');
+        cy.contains('button', 'Rendelés lemondása').should('not.exist');
+
+        cy.levelek().then((levelek) => {
+            const bolt = levelek.find((l) => l.targy.startsWith('Lemondott rendelés'));
+            expect(bolt.szoveg).to.include('Indoklás: Rossz méretet rendeltem.');
+            expect(levelek.some((l) => l.targy.startsWith('Rendelésed lemondva'))).to.equal(true);
+        });
+        // (a készlet visszakerülését a backend vevoi-lemondas.test.js pontosan ellenőrzi)
+    });
+
     it('kuponkód: rossz kódnál hiba, a jó kód kedvezményt ad, és a rendelésbe is bekerül', () => {
         cy.visit('/alkatreszek');
         kosarba('Sport levegőszűrő betét');

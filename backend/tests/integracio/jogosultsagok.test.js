@@ -47,6 +47,7 @@ const MATRIX = [
     // értékelést írni bármelyik bejelentkezett felhasználó próbálhat (a vásárlást utána nézzük)
     ['post', `/alkatreszek/${NEM_LETEZO}/ertekelesek`, {}, ['felhasznalo', 'ertekesito', 'admin']],
     ['delete', `/alkatreszek/${NEM_LETEZO}/ertekelesek`, undefined, ['felhasznalo', 'ertekesito', 'admin']],
+    ['delete', '/fiok/cim', undefined, ['felhasznalo', 'ertekesito', 'admin']],
 ];
 
 test('jogosultsági mátrix: vendég, vásárló, értékesítő, admin', async () => {

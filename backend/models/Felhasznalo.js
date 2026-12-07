@@ -13,6 +13,18 @@ const mentettKeresesSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
+// a pénztárban legutóbb használt cím (hogy legközelebb ne kelljen újra beírni)
+const cimSchema = new mongoose.Schema(
+    {
+        nev: { type: String, trim: true, maxlength: 120, default: '' },
+        adoszam: { type: String, trim: true, maxlength: 20, default: '' },
+        iranyitoszam: { type: String, trim: true, maxlength: 10, default: '' },
+        varos: { type: String, trim: true, maxlength: 60, default: '' },
+        cim: { type: String, trim: true, maxlength: 160, default: '' },
+    },
+    { _id: false },
+);
+
 const felhasznaloSchema = new mongoose.Schema(
     {
         nev: {
@@ -54,6 +66,18 @@ const felhasznaloSchema = new mongoose.Schema(
         mentettKeresesek: {
             type: [mentettKeresesSchema],
             default: [],
+        },
+        // mentett pénztári adatok (a vevő kérésére, a fiókban törölhető)
+        mentettCim: {
+            type: new mongoose.Schema(
+                {
+                    telefon: { type: String, trim: true, maxlength: 40, default: '' },
+                    szallitasiCim: { type: cimSchema, default: null },
+                    szamlazasiCim: { type: cimSchema, default: null },
+                },
+                { _id: false },
+            ),
+            default: null,
         },
     },
     { timestamps: true },

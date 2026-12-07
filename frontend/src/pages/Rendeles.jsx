@@ -36,6 +36,61 @@ const cimSor = (cim) => {
     return reszek.join(', ');
 };
 
+// ezekben az állapotokban mondhatja le a vevő (ugyanaz, mint a backendben)
+const LEMONDHATO = ['fizetesre_var', 'uj', 'feldolgozas'];
+
+// a rendelés lemondása a vevő részéről (megerősítéssel, indoklás nem kötelező)
+const Lemondas = ({ rendeles, kulcs, onLemondva }) => {
+    const [nyitva, setNyitva] = useState(false);
+    const [ok, setOk] = useState('');
+    const [kuldes, setKuldes] = useState(false);
+    const [hiba, setHiba] = useState('');
+
+    const kartyavalFizetve = rendeles.fizetes.mod === 'kartya' && rendeles.fizetes.statusz === 'fizetve';
+
+    const lemondas = async (event) => {
+        event.preventDefault();
+        setHiba('');
+        setKuldes(true);
+        try {
+            const url = '/rendelesek/' + encodeURIComponent(rendeles.rendelesSzam) + '/lemondas?kulcs=' + encodeURIComponent(kulcs);
+            const data = await apiKeres(url, { method: 'POST', body: { ok: ok } }, 'A lemondás nem sikerült.');
+            onLemondva(data.rendeles);
+        } catch (error) {
+            setHiba(error.message);
+            setKuldes(false);
+        }
+    };
+
+    if (!nyitva) {
+        return (
+            <button className="szoveg-gomb rendeles-lemondas-gomb" type="button" onClick={() => setNyitva(true)}>
+                Rendelés lemondása
+            </button>
+        );
+    }
+
+    return (
+        <form className="rendeles-lemondas" onSubmit={lemondas}>
+            <p><strong>Biztosan lemondod a rendelést?</strong></p>
+            <p className="penztar-sugo">
+                {kartyavalFizetve
+                    ? 'A kártyás fizetés összegét automatikusan visszatérítjük, néhány munkanapon belül megjelenik a számládon.'
+                    : 'A lemondás után a termékeket nem küldjük el.'}
+            </p>
+            <label className="mezo">
+                <span>Indoklás <small>(nem kötelező)</small></span>
+                <textarea className="bemenet" rows={2} maxLength={300} value={ok} onChange={(e) => setOk(e.target.value)} />
+            </label>
+            {hiba && <p className="uzenet uzenet-hiba" role="alert">{hiba}</p>}
+            <div className="rendeles-lemondas-gombok">
+                <button className="gomb gomb-uveg gomb-kicsi" type="button" onClick={() => setNyitva(false)} disabled={kuldes}>Mégse</button>
+                <button className="gomb gomb-veszely gomb-kicsi" type="submit" disabled={kuldes}>{kuldes ? 'Lemondás…' : 'Igen, lemondom'}</button>
+            </div>
+        </form>
+    );
+};
+
 // A rendelés visszaigazolása és állapota (a vevő e-mailben is megkapja a linkjét).
 const Rendeles = () => {
     const { szam } = useParams();
@@ -253,6 +308,9 @@ const Rendeles = () => {
                     <h2>Összesen</h2>
                     <Osszesito osszegek={r.osszegek} kuponKod={r.kupon ? r.kupon.kod : null} szallitasKivalasztva />
                     <Link className="gomb gomb-uveg" to="/alkatreszek">Vissza a webshopba</Link>
+                    {LEMONDHATO.includes(r.statusz) && (
+                        <Lemondas rendeles={r} kulcs={kulcs} onLemondva={(uj) => setAllapot({ rendeles: uj, hiba: '' })} />
+                    )}
                 </aside>
             </div>
         </main>

@@ -78,7 +78,7 @@ const beragadtKartyasFizetesek = async (most) => {
             await szamlaKeszitese(rendeles);
             fizetve++;
         } else if (allapot === 'lejart') {
-            await lemondas(rendeles, 'Az online fizetés nem történt meg, a lefoglalt készlet felszabadult.');
+            await lemondas(rendeles, 'Az online fizetés nem történt meg, a lefoglalt készlet felszabadult.', { fizetesLezarasa: false });
             lemondva++;
         }
         // ha még 'nyitott', várunk

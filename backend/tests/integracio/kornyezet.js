@@ -55,6 +55,11 @@ fizetes.visszaterites = async () => {
     return { id: 're_test_' + visszateritesSorszam, osszeg: null };
 };
 fizetes.munkamenetAllapota = async () => 'lejart';
+// a fizetési oldal lezárását megjegyezzük, hogy a tesztek ellenőrizhessék
+const lezartMunkamenetek = [];
+fizetes.munkamenetLezarasa = async (munkamenetId) => {
+    lezartMunkamenetek.push(munkamenetId);
+};
 
 // Az e-maileket nem küldjük el, csak eltesszük, hogy a tesztek ellenőrizhessék.
 // (Az app betöltése előtt kell lecserélni, mert a többi fájl betöltéskor veszi át a függvényt.)
@@ -114,6 +119,7 @@ const leallitas = async () => {
 const uritas = async () => {
     toroltKepek.length = 0;
     levelek.length = 0;
+    lezartMunkamenetek.length = 0;
     // a kéréskorlátozók számlálói is nullázódnak, hogy a tesztek ne zavarják egymást
     korlatokTorlese();
     for (const gyujtemeny of Object.values(mongoose.connection.collections)) {
@@ -285,5 +291,6 @@ module.exports = {
     alkatreszMentese,
     rendelesTorzs,
     fizetes,
+    lezartMunkamenetek,
     url: () => alapUrl,
 };

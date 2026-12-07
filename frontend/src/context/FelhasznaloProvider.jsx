@@ -54,6 +54,12 @@ export const FelhasznaloProvider = ({ children }) => {
         setFelhasznalo(data.felhasznalo);
     }, []);
 
+    // a pénztárban mentett címek törlése
+    const cimTorlese = useCallback(async () => {
+        const data = await apiKeres('/fiok/cim', { method: 'DELETE' }, 'A törlés nem sikerült.');
+        setFelhasznalo(data.felhasznalo);
+    }, []);
+
     const fiokTorlese = useCallback(async (jelszo) => {
         await apiKeres('/auth/profil', { method: 'DELETE', body: { jelszo: jelszo } }, 'A fiók törlése nem sikerült.');
         setFelhasznalo(null);
@@ -134,9 +140,10 @@ export const FelhasznaloProvider = ({ children }) => {
         regisztracio,
         profilMentese,
         beallitasMentese,
+        cimTorlese,
         fiokTorlese,
         kedvencValtas,
-    }), [felhasznalo, betoltes, jog, bejelentkezes, kijelentkezes, regisztracio, profilMentese, beallitasMentese, fiokTorlese, kedvencValtas]);
+    }), [felhasznalo, betoltes, jog, bejelentkezes, kijelentkezes, regisztracio, profilMentese, beallitasMentese, cimTorlese, fiokTorlese, kedvencValtas]);
 
     return <FelhasznaloContext.Provider value={value}>{children}</FelhasznaloContext.Provider>;
 };

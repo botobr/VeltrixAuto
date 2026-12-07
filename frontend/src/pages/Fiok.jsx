@@ -242,6 +242,55 @@ const Keresesek = () => {
 };
 
 // profil adatok módosítása és fiók törlése
+// egy mentett cím egy sorban
+const cimSzoveg = (cim) => {
+    const reszek = [];
+    if (cim.nev) {
+        reszek.push(cim.nev);
+    }
+    if (cim.adoszam) {
+        reszek.push('adószám: ' + cim.adoszam);
+    }
+    reszek.push((cim.iranyitoszam + ' ' + cim.varos).trim());
+    reszek.push(cim.cim);
+    return reszek.filter((resz) => resz).join(', ');
+};
+
+// a pénztárban mentett telefonszám és címek (törölhetők)
+const MentettCimek = () => {
+    const { felhasznalo, cimTorlese } = useFelhasznalo();
+    const [hiba, setHiba] = useState('');
+    const mentett = felhasznalo.mentettCim;
+
+    const torles = async () => {
+        setHiba('');
+        try {
+            await cimTorlese();
+        } catch (error) {
+            setHiba(error.message);
+        }
+    };
+
+    return (
+        <div className="uveg profil-blokk">
+            <h3>Mentett pénztári adatok</h3>
+            {!mentett ? (
+                <p className="halvany">Nincs mentett címed. A pénztárban a „címeim mentése” jelölővel menthetsz, így legközelebb nem kell újra beírnod.</p>
+            ) : (
+                <>
+                    <dl className="adatlap">
+                        {mentett.telefon && <div><dt>Telefon</dt><dd>{mentett.telefon}</dd></div>}
+                        {mentett.szallitasiCim && <div><dt>Szállítási cím</dt><dd>{cimSzoveg(mentett.szallitasiCim)}</dd></div>}
+                        {mentett.szamlazasiCim && <div><dt>Számlázási cím</dt><dd>{cimSzoveg(mentett.szamlazasiCim)}</dd></div>}
+                    </dl>
+                    <button className="gomb gomb-uveg gomb-kicsi" type="button" onClick={torles}><Ikon nev="kuka" meret={15} /> Mentett adatok törlése</button>
+                </>
+            )}
+            {hiba && <p className="uzenet uzenet-hiba" role="alert">{hiba}</p>}
+        </div>
+    );
+};
+
 const Profil = () => {
     const { felhasznalo, profilMentese, fiokTorlese } = useFelhasznalo();
     const navigate = useNavigate();
@@ -309,9 +358,11 @@ const Profil = () => {
                 <button className="gomb gomb-fo" type="submit" disabled={allapotTipus === 'folyamat'}>Mentés</button>
             </form>
 
+            <MentettCimek />
+
             <form className="uveg profil-blokk profil-veszely" onSubmit={torles}>
                 <h3>Fiók törlése</h3>
-                <p>A fiókod és minden hozzá tartozó adat (kedvencek, mentett keresések) véglegesen törlődik.</p>
+                <p>A fiókod és minden hozzá tartozó adat (kedvencek, mentett keresések, mentett címek, termékértékelések) véglegesen törlődik.</p>
                 <div className="mezo"><span><label htmlFor="torles-jelszo">Jelszó a megerősítéshez</label></span>
                     <JelszoMezo id="torles-jelszo" autoComplete="current-password" value={torlesJelszo} onChange={(event) => setTorlesJelszo(event.target.value)} />
                 </div>

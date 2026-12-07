@@ -165,6 +165,7 @@ const semak = {
         kuponKod: szoveg('Kuponkód (nem kötelező)'),
         megjegyzes: szoveg('Megjegyzés a rendeléshez'),
         aszf: logikai('Elfogadta az ÁSZF-et (kötelező)', true),
+        cimMentese: logikai('Bejelentkezve: a telefonszám és a címek mentése a következő rendeléshez', true),
     }, ['tetelek', 'vevo', 'szallitasiMod', 'fizetesiMod', 'szamlazasiCim', 'aszf']),
     Ertekeles: objektum({
         csillag: egesz('Csillagok száma (1–5)', 5),
@@ -274,6 +275,7 @@ p['/api/fiok/keresesek/{id}'] = {
     delete: vegpont({ cimke: 'Fiók', osszefoglalo: 'Mentett keresés törlése', jog: 'bejelentkezes', parameterek: [ID('A keresés')], hibak: [404] }),
 };
 p['/api/fiok/beallitasok'] = { patch: vegpont({ cimke: 'Fiók', osszefoglalo: 'Árcsökkenés-értesítő be- vagy kikapcsolása', jog: 'bejelentkezes', keresTorzs: torzs(objektum({ arErtesites: logikai('E-mail, ha egy kedvenc autó ára csökken', false) }, ['arErtesites'])), hibak: [400] }) };
+p['/api/fiok/cim'] = { delete: vegpont({ cimke: 'Fiók', osszefoglalo: 'A pénztárban mentett telefonszám és címek törlése', jog: 'bejelentkezes' }) };
 p['/api/fiok/rendelesek'] = { get: vegpont({ cimke: 'Fiók', osszefoglalo: 'Saját webshop rendelések', jog: 'bejelentkezes' }) };
 
 // Autók
@@ -398,6 +400,14 @@ p['/api/rendelesek/{szam}/szamla'] = {
     get: vegpont({
         cimke: RENDELES, osszefoglalo: 'A rendelés számlája PDF-ben', valasz: 'PDF fájl (application/pdf)',
         parameterek: [RENDELES_SZAM, KULCS, lekerdezes('sztorno', 'A sztornó számla kell (1)')], hibak: [404, 502, 503],
+    }),
+};
+p['/api/rendelesek/{szam}/lemondas'] = {
+    post: vegpont({
+        cimke: RENDELES, osszefoglalo: 'A vevő lemondja a rendelését (amíg nincs feladva)',
+        leiras: 'A rendelés kulcsával vagy bejelentkezve. Csak „fizetésre vár”, „új” vagy „összekészítés alatt” állapotban. Kártyás fizetésnél az összeg automatikusan visszajár, a még nyitott fizetési oldal lezárul.',
+        parameterek: [RENDELES_SZAM, KULCS], keresTorzs: { required: false, content: jsonTartalom(objektum({ ok: szoveg('Indoklás (nem kötelező, max. 300 karakter)') })) },
+        hibak: [404, 409, 429, 502],
     }),
 };
 p['/api/rendelesek/{szam}/fizetes'] = { post: vegpont({ cimke: RENDELES, osszefoglalo: 'Kártyás fizetés újraindítása', parameterek: [RENDELES_SZAM, KULCS], hibak: [404, 409, 502] }) };

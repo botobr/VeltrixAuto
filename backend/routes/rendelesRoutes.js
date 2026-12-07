@@ -4,11 +4,13 @@ const mongoose = require('mongoose');
 const AlkatreszModel = require('../models/Alkatresz');
 const RendelesModel = require('../models/Rendeles');
 const TelephelyModel = require('../models/Telephely');
+const FelhasznaloModel = require('../models/Felhasznalo');
 const { bejelentkezesSzukseges, jogSzukseges } = require('../middlewares/authMiddleware');
 const fizetes = require('../utils/fizetes');
 const szamlazas = require('../utils/szamlazas');
 const {
     boltErtesites, csomagkovetesEllenorzese, esemeny, fizetveJelolese, lemondas, lemondasSzovege, szamlaKeszitese, vevoErtesites,
+    vevoiLemondasErtesites,
 } = require('../utils/rendelesek');
 const { ujraKaphatoErtesites } = require('../utils/keszletErtesitesek');
 const korlatozo = require('../utils/rateLimit');
@@ -21,6 +23,9 @@ const {
 const router = express.Router();
 
 const kosarLimit = korlatozo({ ablakMs: 10 * 60 * 1000, max: 200 });
+const lemondasLimit = korlatozo({ ablakMs: 10 * 60 * 1000, max: 20 });
+// ezekben az állapotokban mondhatja le a vevő maga a rendelést (amíg nincs feladva / összekészítve átvételre)
+const VEVO_LEMONDHATJA = ['fizetesre_var', 'uj', 'feldolgozas'];
 const rendelesLimit = korlatozo({ ablakMs: 10 * 60 * 1000, max: 10, uzenet: 'Túl sok rendelési kísérlet. Próbáld újra később, vagy hívj minket.' });
 
 const EMAIL_MINTA = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -441,6 +446,22 @@ router.post('/rendelesek', rendelesLimit, async (req, res) => {
         throw error;
     }
 
+    // ha bejelentkezve rendelt és kérte, elmentjük a címeit a következő rendeléshez
+    if (felhasznaloId && adatok.cimMentese === true) {
+        const felhasznalo = await FelhasznaloModel.findById(felhasznaloId).select('mentettCim');
+        if (felhasznalo) {
+            // személyes átvételnél nincs szállítási cím, ilyenkor a korábban mentettet megtartjuk
+            let mentettSzallitasi = null;
+            if (szallitasiCim) {
+                mentettSzallitasi = szallitasiCim;
+            } else if (felhasznalo.mentettCim && felhasznalo.mentettCim.szallitasiCim) {
+                mentettSzallitasi = felhasznalo.mentettCim.szallitasiCim.toObject();
+            }
+            felhasznalo.mentettCim = { telefon: vevo.telefon, szallitasiCim: mentettSzallitasi, szamlazasiCim: szamlazasiCim };
+            await felhasznalo.save();
+        }
+    }
+
     // kártyás fizetésnél elindítjuk a Stripe fizetést
     if (onlineFizetes) {
         try {
@@ -492,6 +513,35 @@ router.get('/rendelesek/:szam', async (req, res) => {
     }
     await rendeles.populate('szallitas.telephely', 'nev varos cim iranyitoszam telefon');
     return res.status(200).json({ rendeles: rendelesValasz(rendeles) });
+});
+
+// A vevő maga mondja le a rendelést (a rendelés kulcsával vagy bejelentkezve), amíg nincs feladva.
+// Kártyás fizetésnél az összeg automatikusan visszajár, a készlet és a kupon visszakerül.
+router.post('/rendelesek/:szam/lemondas', lemondasLimit, async (req, res) => {
+    const rendeles = await sajatRendeles(req);
+    if (!rendeles) {
+        return res.status(404).json({ hiba: 'A rendelés nem található.' });
+    }
+    if (!VEVO_LEMONDHATJA.includes(rendeles.statusz)) {
+        return res.status(409).json({ hiba: 'Ez a rendelés már nem mondható le itt (már feladtuk, átvehető vagy lezárult). Ha gondod van vele, írj nekünk.' });
+    }
+
+    const ok = szoveg(req.body ? req.body.ok : '', 300);
+    let megjegyzes = 'A vevő lemondta.';
+    if (ok) {
+        megjegyzes = megjegyzes + ' Indoklás: ' + ok;
+    }
+
+    try {
+        await lemondas(rendeles, megjegyzes);
+    } catch (error) {
+        console.error('Vevői lemondás sikertelen (' + rendeles.rendelesSzam + '): ' + error.message);
+        return res.status(502).json({ hiba: 'A visszatérítés most nem sikerült, ezért a rendelést nem mondtuk le. Próbáld újra később, vagy írj nekünk.' });
+    }
+
+    vevoErtesites(rendeles, rendeles.hozzaferesKulcs, 'Rendelésed lemondva', lemondasSzovege(rendeles, 'A kérésedre lemondtuk a rendelésedet.'));
+    vevoiLemondasErtesites(rendeles, ok);
+    return res.status(200).json({ uzenet: 'A rendelést lemondtuk.', rendeles: rendelesValasz(rendeles) });
 });
 
 // a számla (vagy a sztornó számla) PDF küldése a böngészőnek
@@ -587,6 +637,26 @@ const fizetesWebhook = async (req, res) => {
         return res.status(200).json({ fogadva: true });
     }
 
+    // Fizetés egy már lemondott rendelésre (pl. a vevő a lemondás után a még nyitva hagyott fizetési oldalon fizetett).
+    // A termék már nincs lefoglalva, ezért az összeget azonnal visszatérítjük.
+    if (visszajelzes.tipus === 'fizetve' && rendeles.statusz === 'lemondva' && rendeles.fizetes.statusz !== 'fizetve') {
+        try {
+            const vissza = await fizetes.visszaterites(rendeles.fizetes.munkamenetId);
+            rendeles.fizetes.statusz = 'fizetve';
+            rendeles.fizetes.fizetveEkkor = new Date();
+            rendeles.fizetes.visszaterites = { id: vissza.id, osszeg: vissza.osszeg, ekkor: new Date() };
+            esemeny(rendeles, 'lemondva', 'A lemondás után beérkezett fizetést automatikusan visszatérítettük.');
+            await rendeles.save();
+        } catch (error) {
+            console.error('Visszatérítés sikertelen (' + rendeles.rendelesSzam + '): ' + error.message);
+            // 500-as válasznál a Stripe később újra elküldi a webhookot
+            return res.status(500).json({ hiba: 'A visszatérítés nem sikerült.' });
+        }
+        vevoErtesites(rendeles, rendeles.hozzaferesKulcs, 'Fizetésed visszatérítve',
+            'A rendelésedet a fizetés előtt lemondták, ezért a most beérkezett összeget automatikusan visszatérítettük a kártyádra.');
+        return res.status(200).json({ fogadva: true });
+    }
+
     // sikeres fizetés: rögzítjük, értesítünk, és kiállítjuk a számlát
     if (visszajelzes.tipus === 'fizetve' && rendeles.fizetes.statusz !== 'fizetve') {
         fizetveJelolese(rendeles, 'Online fizetés sikeres.');
@@ -598,7 +668,7 @@ const fizetesWebhook = async (req, res) => {
 
     // nem fizetett időben: lemondjuk, a készlet visszakerül
     if (visszajelzes.tipus === 'lejart' && rendeles.statusz === 'fizetesre_var' && rendeles.fizetes.statusz === 'fuggo') {
-        await lemondas(rendeles, 'Az online fizetés nem történt meg, a lefoglalt készlet felszabadult.');
+        await lemondas(rendeles, 'Az online fizetés nem történt meg, a lefoglalt készlet felszabadult.', { fizetesLezarasa: false });
     }
 
     return res.status(200).json({ fogadva: true });

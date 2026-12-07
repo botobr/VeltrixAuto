@@ -68,6 +68,9 @@ fizetes.fizetesInditasa = async (rendeles, kulcs) => {
     };
 };
 
+// a fizetési oldalt sem zárjuk le a Stripe-nál
+fizetes.munkamenetLezarasa = async () => {};
+
 // a visszatérítést sem küldjük el a Stripe-nak
 fizetes.visszaterites = async () => {
     return { id: 're_e2e_' + Date.now(), osszeg: null };

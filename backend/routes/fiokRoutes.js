@@ -206,6 +206,19 @@ router.delete('/fiok/keresesek/:id', async (req, res) => {
     return res.status(200).json({ uzenet: 'Keresés törölve.' });
 });
 
+// ---------- Mentett címek ----------
+
+// a pénztárban mentett telefonszám és címek törlése
+router.delete('/fiok/cim', async (req, res) => {
+    const felhasznalo = await felhasznaloBetoltese(req, res);
+    if (!felhasznalo) {
+        return;
+    }
+    felhasznalo.mentettCim = null;
+    await felhasznalo.save();
+    return res.status(200).json({ uzenet: 'A mentett címeket töröltük.', felhasznalo: felhasznaloValasz(felhasznalo) });
+});
+
 // ---------- Beállítások ----------
 
 // e-mail értesítés be/ki, ha egy kedvenc autó ára csökken

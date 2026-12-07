@@ -44,24 +44,57 @@ const Valasztas = ({ nev, ertek, aktualis, onValaszt, cim, leiras, jobb }) => (
 
 const ures = { iranyitoszam: '', varos: '', cim: '' };
 
+// két cím ugyanaz-e (irányítószám, város, utca)
+const ugyanazACim = (a, b) => {
+    return a.iranyitoszam === b.iranyitoszam && a.varos === b.varos && a.cim === b.cim;
+};
+
 // a pénztár oldal (rendelés leadása)
 const Penztar = () => {
     const { felhasznalo } = useFelhasznalo();
     const { tetelek, urites, kuponKod } = useKosar();
     const navigate = useNavigate();
-    // ha be van jelentkezve, kitöltjük a nevét és e-mail címét
+    // a fiókba mentett pénztári adatok (ha vannak)
+    let mentett = null;
+    if (felhasznalo && felhasznalo.mentettCim) {
+        mentett = felhasznalo.mentettCim;
+    }
+    // ha be van jelentkezve, kitöltjük a nevét, e-mail címét, és ha van, a mentett telefonszámát
     const [vevo, setVevo] = useState(() => {
         if (felhasznalo) {
-            return { nev: felhasznalo.nev || '', email: felhasznalo.email || '', telefon: '' };
+            return { nev: felhasznalo.nev || '', email: felhasznalo.email || '', telefon: mentett ? mentett.telefon : '' };
         }
         return { nev: '', email: '', telefon: '' };
     });
     const [szallitasiMod, setSzallitasiMod] = useState(null);
     const [telephely, setTelephely] = useState('');
-    const [szallitasiCim, setSzallitasiCim] = useState(ures);
-    const [szamlazasEgyezik, setSzamlazasEgyezik] = useState(true);
-    const [ceges, setCeges] = useState(false);
-    const [szamlazasiCim, setSzamlazasiCim] = useState({ ...ures, nev: '', adoszam: '' });
+    const [szallitasiCim, setSzallitasiCim] = useState(() => {
+        if (mentett && mentett.szallitasiCim) {
+            return { iranyitoszam: mentett.szallitasiCim.iranyitoszam, varos: mentett.szallitasiCim.varos, cim: mentett.szallitasiCim.cim };
+        }
+        return ures;
+    });
+    // ha a mentett számlázási cím más, mint a szállítási, külön töltjük ki
+    const [szamlazasEgyezik, setSzamlazasEgyezik] = useState(() => {
+        if (mentett && mentett.szamlazasiCim && mentett.szallitasiCim) {
+            return ugyanazACim(mentett.szamlazasiCim, mentett.szallitasiCim);
+        }
+        return true;
+    });
+    const [ceges, setCeges] = useState(() => Boolean(mentett && mentett.szamlazasiCim && mentett.szamlazasiCim.adoszam));
+    const [szamlazasiCim, setSzamlazasiCim] = useState(() => {
+        if (mentett && mentett.szamlazasiCim) {
+            const cim = mentett.szamlazasiCim;
+            // a saját nevét nem írjuk be külön (az alapból a vevő neve)
+            let nev = cim.nev;
+            if (nev === felhasznalo.nev) {
+                nev = '';
+            }
+            return { iranyitoszam: cim.iranyitoszam, varos: cim.varos, cim: cim.cim, nev: nev, adoszam: cim.adoszam };
+        }
+        return { ...ures, nev: '', adoszam: '' };
+    });
+    const [cimMentese, setCimMentese] = useState(true);
     const [valasztottFizetes, setValasztottFizetes] = useState(null);
     const [megjegyzes, setMegjegyzes] = useState('');
     const [aszf, setAszf] = useState(false);
@@ -128,6 +161,7 @@ const Penztar = () => {
             aszf: aszf,
             szamlazasiCim: szamlazas,
             kuponKod: kuponKod,
+            cimMentese: Boolean(felhasznalo) && cimMentese,
         };
         if (szallitasiMod === 'szemelyes') {
             torzs.telephely = telephely;
@@ -173,6 +207,7 @@ const Penztar = () => {
                                 <input className="bemenet" type="tel" required maxLength={40} autoComplete="tel" placeholder="+36 30 123 4567" value={vevo.telefon} onChange={(e) => beallito(setVevo)('telefon', e.target.value)} />
                             </Mezo>
                         </div>
+                        {mentett && <p className="penztar-sugo">A fiókodba mentett adataidat betöltöttük. A <Link to="/fiok?lap=profil">Fiókom › Profil</Link> oldalon törölheted őket.</p>}
                         {!felhasznalo && <p className="penztar-sugo">Van fiókod? <Link to="/belepes" state={{ from: '/penztar' }}>Jelentkezz be</Link>, és a rendeléseidet a Fiókomban is látod.</p>}
                     </fieldset>
 
@@ -257,6 +292,12 @@ const Penztar = () => {
                     <Osszesito osszegek={adat.osszegek} kuponKod={adat.kupon ? adat.kupon.kod : null} szallitasKivalasztva={Boolean(szallitasiMod)} />
                     {kuponKod && adat.kuponHiba && (
                         <p className="uzenet uzenet-hiba" role="alert">{adat.kuponHiba} <Link to="/kosar">Vissza a kosárhoz</Link></p>
+                    )}
+                    {felhasznalo && (
+                        <label className="jelolo">
+                            <input type="checkbox" checked={cimMentese} onChange={(e) => setCimMentese(e.target.checked)} />
+                            <span>A telefonszámom és a címeim mentése a következő rendeléshez</span>
+                        </label>
                     )}
                     <label className="jelolo">
                         <input type="checkbox" checked={aszf} onChange={(e) => setAszf(e.target.checked)} required />

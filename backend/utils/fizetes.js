@@ -157,6 +157,11 @@ const munkamenetAllapota = async (munkamenetId) => {
     return 'nyitott';
 };
 
+// A még nyitott fizetési oldal lezárása (lemondáskor), hogy a vevő utána már ne tudjon fizetni.
+const munkamenetLezarasa = async (munkamenetId) => {
+    await stripe().checkout.sessions.expire(munkamenetId);
+};
+
 // A kifizetett összeg teljes visszatérítése (lemondáskor).
 // Visszaadja: { id, osszeg } (az összeg forintban)
 const visszaterites = async (munkamenetId) => {
@@ -178,4 +183,4 @@ const visszaterites = async (munkamenetId) => {
     return { id: refund.id, osszeg: refund.amount / 100 };
 };
 
-module.exports = { kartyaElerheto, fizetesInditasa, webhookFeldolgozasa, munkamenetAllapota, visszaterites };
+module.exports = { kartyaElerheto, fizetesInditasa, webhookFeldolgozasa, munkamenetAllapota, munkamenetLezarasa, visszaterites };
