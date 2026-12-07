@@ -15,7 +15,9 @@ const hibaValasz = (res, error) => {
     if (error && error.code === 11000) {
         return res.status(409).json({ hiba: 'Ezzel az email-címmel már létezik felhasználó.' });
     }
-    return res.status(500).json({ hiba: 'Hiba: ' + error.message });
+    // a belső hibaüzenet csak a naplóba kerül, a válaszba nem (belső részleteket árulhat el)
+    console.error(error);
+    return res.status(500).json({ hiba: 'Váratlan hiba történt. Kérjük, próbáld újra később.' });
 };
 
 const ervenyesId = (req, res, next) => {
@@ -46,7 +48,7 @@ router.get('/felhasznalok', jogSzukseges('felhasznaloKezeles'), async (req, res)
         }
         return res.status(200).json({ felhasznalok: lista });
     } catch (error) {
-        res.status(500).json({ hiba: 'Hiba: ' + error.message });
+        hibaValasz(res, error);
     }
 });
 
@@ -106,7 +108,7 @@ router.delete('/felhasznalok/:id', jogSzukseges('felhasznaloKezeles'), ervenyesI
         await felhasznaloErtekeleseinekTorlese(felhasznalo._id);
         return res.status(200).json({ uzenet: 'Felhasználó sikeresen törölve!' });
     } catch (error) {
-        res.status(500).json({ hiba: 'Hiba: ' + error.message });
+        hibaValasz(res, error);
     }
 });
 

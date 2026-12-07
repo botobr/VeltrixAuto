@@ -385,7 +385,8 @@ router.delete('/profil', bejelentkezesSzukseges, async (req, res) => {
 router.post('/kijelentkezes', bejelentkezesSzukseges, (req, res) => {
     req.session.destroy((error) => {
         if (error) {
-            return res.status(500).json({ hiba: 'Hiba: ' + error.message });
+            console.error(error);
+            return res.status(500).json({ hiba: 'A kijelentkezés nem sikerült. Próbáld újra.' });
         }
         res.clearCookie('connect.sid');
         return res.status(200).json({ uzenet: 'Sikeres kijelentkezés!' });

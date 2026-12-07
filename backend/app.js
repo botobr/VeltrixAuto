@@ -47,7 +47,12 @@ const hibakezelo = (error, req, res, next) => {
     if (error.code === 11000) {
         return res.status(409).json({ hiba: 'Ez az adat már létezik.' });
     }
+    // A teljes hiba a szerver naplójába kerül. Élesben a válaszba nem tesszük bele a hibaüzenetet,
+    // mert belső részleteket árulhat el (pl. adatbázis címe, fájlnevek). Fejlesztéskor segít, ott marad.
     console.error(error);
+    if (process.env.NODE_ENV === 'production') {
+        return res.status(500).json({ hiba: 'Váratlan hiba történt. Kérjük, próbáld újra később.' });
+    }
     return res.status(500).json({ hiba: 'Hiba: ' + error.message });
 };
 
@@ -142,3 +147,4 @@ const appLetrehozasa = ({ munkamenetTarolo } = {}) => {
 };
 
 module.exports = appLetrehozasa;
+module.exports.hibakezelo = hibakezelo;
