@@ -10,6 +10,7 @@
     "test:egyseg": "node --test tests/*.test.js",
     "test:integracio": "node --test \"tests/integracio/*.test.js\"",
     "test:terheles": "node tests/terheles/terheles.js",
+    "test:mutacios": "stryker run",
     "test:lefedettseg": "node --test --experimental-test-coverage --test-coverage-exclude=\"tests/**\" --test-coverage-exclude=\"node_modules/**\"",
     "admin": "node scripts/adminLetrehozasa.js",
     "alkatreszek": "node scripts/alkatreszekFeltoltese.js"
@@ -31,6 +32,7 @@
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
     "autocannon": "^8.0.0",
     "mongodb-memory-server": "^11.3.0",
     "nodemon": "^3.1.14"

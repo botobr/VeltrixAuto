@@ -1,2 +1,6 @@
 .env
 node_modules
+
+# mutációs tesztelés (npm run test:mutacios)
+reports
+.stryker-tmp
