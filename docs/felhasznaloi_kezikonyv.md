@@ -130,6 +130,10 @@ A termék oldalán választhatod ki a darabszámot, és teheted a kosárba. Lent
 
 6. Az összesítőben ellenőrizd a végösszeget, fogadd el az ÁSZF-et, és kattints a **Megrendelem – fizetési kötelezettséggel** gombra.
 
+**Mentett címek (bejelentkezve):** a pénztárban alapból be van jelölve „A telefonszámom és a címeim mentése a következő rendeléshez”. Így a következő rendelésnél a telefonszám, a szállítási és a számlázási cím már ki van töltve, csak ellenőrizni kell. Ha nem szeretnéd, vedd ki a jelölést; a mentett adatokat a **Fiókom › Profil** oldalon bármikor törölheted.
+
+![A pénztár a mentett adatokkal](kepek/kezikonyv/31-penztar-mentett.jpg)
+
 A rendelésről azonnal visszaigazoló e-mailt kapsz, benne a rendelés oldalának linkjével.
 
 ## 8. A rendelés követése, csomagszám, számla
@@ -144,6 +148,10 @@ A visszaigazoló e-mailben lévő linken (vagy belépve a **Fiókom › Rendelé
 - **Számla:** a kifizetett rendelésről elektronikus számla készül, amelyet e-mailben is elküldünk. A rendelés oldaláról **PDF-ben letöltheted**, lemondás esetén a sztornó számlát is.
 
 ![Rendeléseim a fiókban](kepek/kezikonyv/16-fiok-rendelesek.jpg)
+
+**A rendelés lemondása:** amíg a rendelést nem adtuk fel (állapota „Fizetésre vár”, „Új” vagy „Összekészítés alatt”), a rendelés oldalán a **Rendelés lemondása** gombbal magad is lemondhatod. Megadhatod az okát is (nem kötelező), majd kattints az **Igen, lemondom** gombra. Kártyás fizetésnél az összeget automatikusan visszatérítjük, néhány munkanapon belül megjelenik a számládon. A lemondásról e-mailt kapsz. Ha a csomag már úton van, a lemondás itt nem lehetséges, de az átvétel után 14 napig elállhatsz a vásárlástól (lásd az ÁSZF-et).
+
+![Rendelés lemondása](kepek/kezikonyv/32-lemondas.jpg)
 
 ## 9. Termékértékelés
 
@@ -165,9 +173,9 @@ A visszaigazoló e-mailben lévő linken (vagy belépve a **Fiókom › Rendelé
 
 ## 11. A fiók beállításai és törlése
 
-A **Fiókom › Profil** fülön módosíthatod a neved, az e-mail címed és a jelszavad. Az e-mail cím vagy a jelszó megváltoztatásához a jelenlegi jelszó is kell.
+A **Fiókom › Profil** fülön módosíthatod a neved, az e-mail címed és a jelszavad. Az e-mail cím vagy a jelszó megváltoztatásához a jelenlegi jelszó is kell. Itt látod a pénztárban mentett telefonszámot és címeket is, a **Mentett adatok törlése** gombbal törölheted őket.
 
-**Fiók törlése:** ugyanitt, a jelszó megadásával. A törléssel a kedvenceid, a mentett kereséseid és a termékértékeléseid is törlődnek. A korábbi rendelések adatait a számviteli szabályok miatt meg kell őriznünk.
+**Fiók törlése:** ugyanitt, a jelszó megadásával. A törléssel a kedvenceid, a mentett kereséseid, a mentett címeid és a termékértékeléseid is törlődnek. A korábbi rendelések adatait a számviteli szabályok miatt meg kell őriznünk.
 
 ---
 
@@ -214,7 +222,7 @@ Egy helyen látszik a bevétel (csak adminnak), a készlet értéke és állási
 - Egy rendelésre kattintva látszanak a tételek, a vevő adatai, a címek, a fizetés és a rendelés története.
 - **Státusz:** az aktuális szállítási módhoz illő státuszok választhatók (futárnál: Összekészítés alatt → Feladva → Teljesítve; személyes átvételnél: Összekészítés alatt → Átvehető → Teljesítve). A vevő a feladásról és az átvehetőségről e-mailt kap.
 - **Fizetés beérkezett:** előre utalásnál ezzel rögzítheted, hogy megjött a pénz. Addig a rendelés nem dolgozható fel.
-- **Lemondás:** a készlet és a kupon visszakerül. Kártyás fizetésnél a Stripe automatikusan visszatéríti az összeget, a számlát a rendszer sztornózza.
+- **Lemondás:** a készlet és a kupon visszakerül. A vevő a feladásig maga is lemondhatja a rendelést a rendelés oldalán; erről a bolt e-mailt kap (az indoklással együtt), a rendelés története pedig mutatja, hogy a vevő mondta le. Kártyás fizetésnél a Stripe automatikusan visszatéríti az összeget, a számlát a rendszer sztornózza.
 - **Számla:** a kifizetett rendelésről automatikusan készül (Billingo). Ha nem sikerült, a hiba oka megjelenik, és az **Újrapróbálom** gombbal újra lehet próbálni. A számla és a sztornó PDF-ben letölthető.
 - **Belső megjegyzés:** csak a munkatársak látják.
 

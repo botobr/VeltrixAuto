@@ -151,6 +151,7 @@ erDiagram
         boolean emailHitelesitve
         boolean arErtesites
         ObjectId[] kedvencek FK "-> AUTO"
+        object mentettCim "telefon, szállítási és számlázási cím (ha kéri)"
     }
     MENTETT_KERESES {
         string nev

@@ -8,7 +8,9 @@ A tesztelés célja a Veltrix alkalmazás (használtautó-kereskedés és tuning
 - **integrációs tesztek:** a valódi backend API, valódi (memóriában futó) MongoDB adatbázissal;
 - **E2E (végponttól végpontig) tesztek:** a teljes weboldal böngészőben, Cypress-szel;
 - **akadálymentességi tesztek:** az oldalak automatikus ellenőrzése az axe-core-ral (WCAG 2.1 A és AA);
-- **a tesztek mérése:** kódlefedettség (9. fejezet), mutációs tesztelés a tesztek minőségére (10. fejezet), és terheléses teszt a szerver teljesítményére (11. fejezet).
+- **a tesztek mérése:** kódlefedettség (9. fejezet), mutációs tesztelés a tesztek minőségére (10. fejezet), és terheléses teszt a szerver teljesítményére (11. fejezet);
+- **biztonsági tesztek:** támadási kísérletek az API és a felület ellen (12. fejezet);
+- **Lighthouse-mérés:** teljesítmény, akadálymentesség, bevált gyakorlatok és SEO a böngészőben (13. fejezet).
 
 A dokumentum 2–7. fejezete a backend alap HTTP-végpontjait vizsgáló `backend/tests/server.test.js` fájlt mutatja be részletesen (benne a szándékosan sikertelen tesztekkel). A 8. fejezet a teljes tesztcsomagot sorolja fel.
 
@@ -122,6 +124,8 @@ A két sikertelen teszt bemutató célú. Ezek nem backend-hibát jeleznek: a te
 | `npm run test:lefedettseg` | `backend`, `frontend` | kódlefedettség (9. fejezet) |
 | `npm run test:mutacios` | `frontend` | mutációs tesztelés, kb. 15 perc (10. fejezet) |
 | `npm run test:terheles` | `backend` | terheléses teszt, kb. 1,5 perc (11. fejezet) |
+| `npm run test:mutacios` | `backend` | a backend mutációs tesztelése, kb. 9 perc (10.5 pont) |
+| `npm run test:lighthouse` | `frontend` | Lighthouse-mérés, kb. 2 perc (13. fejezet) |
 
 ### 8.2 Unit tesztek (`backend/tests/*.test.js`)
 
@@ -159,11 +163,29 @@ A két sikertelen teszt bemutató célú. Ezek nem backend-hibát jeleznek: a te
 - partner: magánszemély adószám nélkül, cég adószámmal
 - kupon: a kedvezmény negatív tételként szerepel, a számla végösszege egyezik a fizetettel
 
-**`ertekelesek.test.js`** – értékelések és készlet-értesítés segédfüggvényei (új)
+**`ertekelesek.test.js`** – értékelések és készlet-értesítés segédfüggvényei (új; kibővítve az átlag, az eloszlás és a „megvette-e” lekérdezés kamu adatbázissal futó tesztjeivel)
 
 - név rövidítése: vezetéknév + a keresztnév kezdőbetűje
 - értékelés ellenőrzése: csillag egész 1 és 5 között, szöveg 10–1000 karakter
 - készlet-értesítés: az e-mail cím kisbetűs és szóköz nélküli, a rosszat elutasítja
+
+**`kuponok.test.js`** – a kuponok szabályai adatbázis nélkül (új, a mutációs teszteléshez)
+
+- kód tisztítása; kedvezmény: százalék kerekítve, fix összeg legfeljebb a termékek ára
+- kupon ellenőrzése: nem létező és kikapcsolt kupon, érvényesség kezdete és vége pont a határnapon, felhasználási korlát, minimális rendelés pont a határon
+- felhasználás atomi feltétellel (csak aktív kuponra, csak a korlátig), visszaadás nulla alá nem
+- admin űrlap: jó adatok, határértékek (1 Ft, 90%, egyszer használható, csak kezdet / csak vég), hibás adatok, a `null` dátum nem lehet 1970
+
+**`webshop.test.js`** – a webshop számolásai adatbázis nélkül (új)
+
+- egységár: akciós ár, egyenlő árnál nincs akció
+- kosár tisztítása: csak 24 hexadecimális karakteres, szöveges azonosító (tömbben küldött sem), pozitív egész mennyiség; összeadás, darabonként max. 99, max. 30 tétel
+- fizetési módok a szállítási módhoz, kártya csak beállított Stripe-pal
+- rendelés összege, utánvét díja, ingyenes szállítás pont 100 000 Ft-tól, a kupon levonása után számolva
+
+**`jogosultsagok.test.js`** – a szerepkörök jogai (új)
+
+- ismeretlen jog vagy szerepkör: nincs jog; a vásárlónak nincs munkatársi joga; az adminnak minden; az értékesítő pontos jogai
 
 **`server.test.js`** – lásd a 2–7. fejezetet.
 
@@ -184,7 +206,7 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 
 **`jogosultsagok.test.js`** – szerepkörök és fiókbiztonság
 
-- jogosultsági mátrix: 34 védett végpont × 4 szerepkör (vendég, vásárló, értékesítő, admin)
+- jogosultsági mátrix: 35 védett végpont × 4 szerepkör (vendég, vásárló, értékesítő, admin)
 - /auth/profil: a jogok listája a szerepkörhöz igazodik
 - admin értékesítőt hoz létre; ismeretlen szerepkör elutasítva
 - lefokozás azonnal érvényes, a munkamenet nem őrzi meg a régi jogot
@@ -289,6 +311,24 @@ Minden teszt előtt üres adatbázis indul. A tesztek bejelentkezett klienseket 
 - legfeljebb 20 keresés menthető
 - új autónál e-mail megy annak, akinek illő mentett keresése van és nem kapcsolta ki
 
+**`vevoi-lemondas.test.js`** – lemondás a vevő részéről (új)
+
+- a kulccsal lemondja: készlet és kupon visszakerül, a vevő és a bolt is e-mailt kap; másodszor 409
+- kulcs nélkül, rossz kulccsal vagy más fiókból nem lehet; a saját fiókjából kulcs nélkül is
+- feladott rendelést már nem mondhat le
+- kifizetett kártyás rendelésnél visszatérítés; ha az nem sikerül, nincs lemondva
+- fizetésre váró kártyás rendelésnél a nyitott Stripe fizetési oldal lezárul
+- ha egy lemondott rendelésre mégis befut a fizetés, a webhook automatikusan visszatéríti (számla nem készül)
+
+**`mentett-cim.test.js`** – mentett címek (új)
+
+- kérésre elmenti a telefonszámot és a címeket, a profilban visszakapja
+- kérés nélkül vagy vendégként nem ment
+- személyes átvételnél a korábbi szállítási cím megmarad
+- hibás rendelésnél nem ment; a mentett címek törölhetők (vendégnek 401)
+
+**`biztonsag.test.js`** – biztonsági tesztek (új, lásd a 12. fejezetet)
+
 **`keszlet-ertesites.test.js`** – „Értesíts, ha újra kapható” (új)
 
 - feliratkozás elfogyott termékre; ugyanaz a cím kétszer is csak egyszer kerül be
@@ -345,7 +385,8 @@ A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 fe
 | --- | :---: | --- |
 | `bejelentkezes_teszt.cy.js` | 7 | belépés a menüből és visszairányítás, hibás jelszó, admin belépés, kijelentkezés, védett oldal; regisztráció e-mail-megerősítéssel, foglalt e-mail-cím |
 | `autok.cy.js` | 5 | kínálat és márkaszűrő, adatlap az illő alkatrészekkel, árcsökkenés címke és régi ár, érdeklődés küldése, kedvencek és az árértesítő kapcsolója |
-| `webshop.cy.js` | 8 | „Melyik autódhoz?” szűrés, kategória/akció/rendezés, termékoldal; kosár, rendelés utánvéttel, kuponkóddal és átutalással, elfogyott termék a pénztárban |
+| `webshop.cy.js` | 10 | „Melyik autódhoz?” szűrés, kategória/akció/rendezés, termékoldal; kosár, rendelés utánvéttel, kuponkóddal és átutalással, mentett címek, lemondás a vevő részéről, elfogyott termék a pénztárban |
+| `biztonsag.cy.js` | 1 | XSS: a véleményben és az érdeklődésben küldött HTML/JavaScript szövegként jelenik meg a vásárlói és az admin felületen |
 | `ertekelesek.cy.js` | 4 | „Értesíts, ha újra kapható” feliratkozás és e-mail a készlet feltöltésekor; értékelés a kártyán és a termékoldalon; vásárló értékel, admin jóváhagyja; elutasított értékelés nem jelenik meg |
 | `api-dokumentacio.cy.js` | 1 | a Swagger oldal betölt; bejelentkezés nélkül a profil 401, a Swagger oldalon belépve 200 (a végpontok kipróbálhatók) |
 | `fizetes.cy.js` | 2 | kártyás fizetés sikeres és lejárt esete (Stripe visszajelzés szimulálásával) |
@@ -364,9 +405,9 @@ Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabál
 
 | Tesztcsomag | Tesztek | Sikeres | Sikertelen |
 | --- | :---: | :---: | :---: |
-| Backend (`npm test`): unit + integrációs | 134 | 132 | 2 (szándékos, T05 és T06) |
+| Backend (`npm test`): unit + integrációs | 187 | 185 | 2 (szándékos, T05 és T06) |
 | Frontend unit (`npm test`) | 64 | 64 | 0 |
-| E2E + akadálymentesség (`npm run e2e`) | 53 | 53 | 0 |
+| E2E + akadálymentesség (`npm run e2e`) | 56 | 56 | 0 |
 
 ### 8.7 A tesztek által megtalált hibák (példák)
 
@@ -374,6 +415,7 @@ A tesztek fejlesztés közben valódi hibákat is megtaláltak. Néhány példa:
 
 - **Elakadó számlázás:** ha a számla kiállítása egyszer nem sikerült, a „számla készül” jelzés bent maradt az adatbázisban, így az újrapróbálás sem működött. Ezt a `webshop-szamlazas.test.js` vette észre, és javítva lett.
 - **Kijelentkezés védett oldalról:** a Fiók oldalról kijelentkezve az oldal a belépésre irányított a főoldal helyett. Ezt a Cypress kijelentkezés-tesztje mutatta ki, és javítva lett.
+- **Üres pénztár közvetlen oldalbetöltéskor:** a kézikönyv képernyőképeinek készítésekor derült ki, hogy ha a pénztárt oldalfrissítéssel nyitják meg, a név, az e-mail és a mentett címek mezői üresek maradnak. A pénztár ugyanis előbb jelent meg, mint ahogy kiderült, ki van bejelentkezve. A pénztár most megvárja ezt, és a `webshop.cy.js` mentett címes tesztje közvetlen oldalbetöltés után ellenőrzi a kitöltött mezőket.
 - **Regisztráció:** a regisztrációs E2E teszt az e-mail-megerősítés bevezetése után elbukott, ezért a tesztet az új folyamathoz igazítottuk.
 
 ## 9. Kódlefedettség
@@ -386,8 +428,10 @@ A kódlefedettség azt mutatja meg, hogy a tesztek futása közben a kód hány 
 
 | Rész | Sorok | Ágak | Függvények |
 | --- | :---: | :---: | :---: |
-| Backend (unit + integrációs, 134 teszt) | **85,2%** | 77,6% | 87,0% |
-| Frontend `src/lib` (Vitest, 64 teszt) | **89,4%** | 86,3% | 88,3% |
+| Backend (unit + integrációs, 187 teszt) | **86,8%** | 79,8% | 88,0% |
+| Frontend `src/lib` (Vitest, 64 teszt) | **89,9%** | 88,2% | 88,3% |
+
+(Az első mérésnél, 134 backend és 54 frontend teszttel: backend 85,2% / 77,6% / 87,0%, frontend 89,4% / 86,3% / 88,3%.)
 
 A backend fontosabb fájljai:
 
@@ -477,6 +521,29 @@ A frontend unit tesztek száma közben 54-ről 64-re nőtt.
 - **Megmaradt:** az `api.js` első sora a környezeti változóból (`VITE_API_URL`) leveszi a záró `/` jelet. Ez a modul betöltésekor egyszer fut le, a tesztben nehezen állítható be. A `useSeo.js`-ben a „ha még nincs meta címke, hozd létre” feltétel mutánsa egy második, ugyanolyan címkét hozna létre; erre még írható teszt.
 - **Tanulság:** a pontszámot nem érdemes 100%-ig hajszolni, mert a szövegcserék és az egyenértékű mutánsok miatt ez nem is lehetséges. A logikai túlélőket viszont érdemes egyenként megnézni, mert ezek valódi hiányt mutatnak.
 
+### 10.5 A backend mutációs tesztelése
+
+**Futtatás:** `npm run test:mutacios` a `backend` mappában (kb. 9 perc). A `node:test` keretrendszerhez nincs külön Stryker-bővítmény, ezért a „command” futtatót használjuk: minden mutánsra lefut a 4 unit tesztfájl (`kuponok`, `webshop`, `jogosultsagok`, `ertekelesek`; együtt kb. 1 másodperc). A vizsgált kód a legfontosabb üzleti logika: a kuponok, a rendelés összege és a kosár (`webshop.js` számoló része), az értékelések és a jogosultságok. Az integrációs tesztek (adatbázissal) mutánsonként túl lassúak lennének, ezért ezekhez a részekhez gyors unit teszteket írtunk, ahol az adatbázist kamu Mongoose metódusok helyettesítik.
+
+| Fájl | 1. futás | 2. futás |
+| --- | :---: | :---: |
+| `jogosultsagok.js` | 100% | 100% |
+| `kuponok.js` | 95,3% | **99,6%** |
+| `webshop.js` (kosár, összegek) | 92,9% | 96,4% |
+| `ertekelesek.js` | 89,6% | **100%** |
+| **Összesen** (500 mutáns) | **94,0%** | **98,8%** |
+
+A backend pontszáma sokkal jobb a frontendénél, mert ezek a tesztek eleve a határeseteket célozták (pont a lejárat napja, pont a korlát, pont az ingyenes szállítás határa).
+
+Amit az első futás túlélői megmutattak:
+
+- **Tömbben küldött kosár-azonosító:** a kosár azonosító-ellenőrzésénél a „szöveg-e” vizsgálat elhagyása nem bukott el egy teszten sem. A reguláris kifejezés a `[azonosító]` tömböt is szöveggé alakítja, így átmenne rajta; most teszt ellenőrzi, hogy a tömböt elutasítjuk.
+- **A `null` dátum 1970 lenne:** ha a kupon érvényességének kezdete `null`-ként érkezik, a mutáns 1970. január 1-jét mentené. A teszt eddig csak azt nézte, hogy nincs hibaüzenet, a mentett értéket nem.
+- **Csak kezdő vagy csak záró dátum:** a „kezdet a vég előtt” ellenőrzés mutánsai egy olyan kupont is elutasítottak volna, aminek csak az egyik dátuma van megadva.
+- **Határértékek:** a 10 és 1000 karakteres vélemény, az 1 Ft-os kedvezmény és az egyszer használható kupon határeseteire nem volt teszt.
+
+A megmaradt 6 túlélőből 5 egyenértékű mutáns (pl. `kedvezmeny > osszeg` → `>=`: egyenlőségnél ugyanazt az értéket állítja be; a ciklus feltételének mutánsai a hiányzó elemeket amúgy is kihagyják).
+
 ## 11. Terheléses teszt
 
 A terheléses teszt azt méri, hány kérést bír a szerver másodpercenként, és mennyire lassul közben.
@@ -512,4 +579,96 @@ A p50 a medián válaszidő (a kérések fele ennél gyorsabb), a p99 azt mutatj
 - **A kínálat a leglassabb** (kb. 230 kérés/s). Egy kérés két lekérdezést futtat (a találatok száma és az oldal autói), rendez, és a telephelyet is betölti. Ha élesben lassú lenne, erre lehetne gyorsítótárat tenni.
 - **A kosár ellenőrzése gyors** (572 kérés/s), mert csak a kosárban lévő néhány terméket kérdezi le azonosító alapján.
 - **Korlátok:** élesben az adatbázis (MongoDB Atlas) a hálózaton keresztül érhető el, ami kérésenként néhányszor 10 ms-mal növeli a válaszidőt. A mérés ugyanazon a gépen futott, ezért az eredmény a szerver saját teljesítményét mutatja, nem a felhasználó által tapasztalt sebességet. Egy átlagos kis webshop forgalma (másodpercenként néhány kérés) ennek csak töredéke.
+
+## 12. Biztonsági tesztelés
+
+A biztonsági tesztek támadási kísérleteket hajtanak végre, és azt ellenőrzik, hogy a rendszer ellenáll-e. Két része van:
+
+- `backend/tests/integracio/biztonsag.test.js` (14 teszt, az API ellen, a `npm test` része);
+- `frontend/cypress/e2e/biztonsag.cy.js` (1 teszt, a böngészőben, a `npm run e2e` része).
+
+A témák az OWASP Top 10 leggyakoribb webes sebezhetőségeit követik (injekció, hozzáférés-vezérlés, XSS, biztonsági beállítások).
+
+### 12.1 Tesztesetek
+
+| Terület | Támadási kísérlet | Elvárt eredmény | Eredmény |
+| --- | --- | --- | --- |
+| NoSQL-injekció | belépés `{"email": {"$ne": null}, "jelszo": {"$ne": null}}` és `$regex` | 400/401, nem lép be | megfelelt |
+| NoSQL-injekció | jelszó-visszaállítás és e-mail megerősítés operátoros tokennel | 400, a jelszó nem változik | megfelelt |
+| NoSQL-injekció | operátoros e-mail az elfelejtett jelszónál | nem megy ki levél | megfelelt |
+| NoSQL-injekció | operátoros termékazonosító, kuponkód, telephely a kosárban és a rendelésben | nincs 500, nem kerül be termék, nincs kedvezmény | megfelelt |
+| NoSQL-injekció | `?marka[$ne]=x&lathato=false` a kínálatban | a rejtett autó nem jelenik meg | megfelelt |
+| ReDoS / regex | `(a+)+$ .* [` keresőszó és `.*` márka | 200, nincs találat, 2 s alatt | megfelelt |
+| XSS (tárolt) | `<img src=x onerror=…><script>…</script>` a véleményben | változatlan szöveg, JSON válasz, `nosniff`, szigorú CSP | megfelelt |
+| XSS (megjelenítés) | ugyanez a véleményben és az érdeklődésben (Cypress) | szövegként látszik, nem fut le, nincs `alert` | megfelelt |
+| Hozzáférés | más vevő rendelése üres, rossz, tömbben küldött kulccsal, más fiókból; számla, lemondás | 404 | megfelelt |
+| Hozzáférés | más vevő értékelésének törlése vagy felülírása | 404 / 403 | megfelelt |
+| Mezők becsempészése | `statusz: "admin"` a profilban és a beállításoknál | a szerepkör nem változik | megfelelt |
+| Mezők becsempészése | `ertekelesAtlag`, `eladottDb` a termék gyors módosításában | nem változik | megfelelt |
+| Mezők becsempészése | `egysegar: 1`, `vegosszeg: 1`, `statusz: "teljesitve"`, `fizetes.statusz: "fizetve"` a rendelésben | a szerver számol, az állapot „új”, nem fizetett | megfelelt |
+| Túl nagy kérés | 7 MB-os JSON | 413 | megfelelt |
+| Hibás kérés | félbevágott JSON | 400, belső részlet nélkül | megfelelt |
+| Túl sok elem | 1000 tétel 1 000 000 darabbal | max. 30 tétel, darabonként max. 99 | megfelelt |
+| Belső hibaüzenet | 500-as hiba élesben (`NODE_ENV=production`) | általános üzenet, a részlet csak a naplóba | **elsőre nem felelt meg – javítva** |
+| Jelszópróbálgatás | 5 rossz jelszó után a helyes | 429 | megfelelt |
+| Kéréskorlátozás | 11 rendelés, 6 regisztráció, 21 értesítő-feliratkozás | 429 és `Retry-After` | megfelelt |
+| Fejlécek | `X-Powered-By`, `X-Frame-Options`, `nosniff`, `frame-ancestors` | nincs / DENY / van / 'none' | megfelelt |
+| Süti | munkamenet süti | `HttpOnly`, `SameSite=Lax`, vendégnek nincs süti | megfelelt |
+| CORS | kérés idegen `Origin`-ről | nem kap engedélyt (sem `*`-ot, sem a saját címét) | megfelelt |
+
+### 12.2 Talált és javított hibák
+
+- **A belső hibaüzenet kikerült a válaszba.** Váratlan (500-as) hibánál a válasz a hiba szövegét is tartalmazta (pl. „Hiba: connect ECONNREFUSED 10.0.0.5:27017”). Ez a belső felépítésről árulhat el részleteket egy támadónak. Javítás: élesben a válaszban csak egy általános üzenet van, a részletek a szerver naplójába kerülnek. Ugyanez a hiba három másik helyen is megvolt (felhasználók kezelése, kijelentkezés), ezeket is javítottuk.
+- **Fizetés egy már lemondott rendelésre.** A vevői lemondás fejlesztése közben derült ki: ha egy kártyás rendelést fizetés előtt lemondtak, de a vevőnél nyitva maradt a Stripe fizetőoldal, és ott fizetett, a rendszer a lemondott rendelést fizetettnek jelölte és számlát készített. Javítás: lemondáskor a fizetőoldal lezárul, és ha mégis befut egy fizetés, a rendszer automatikusan visszatéríti.
+
+### 12.3 A tesztek hitelessége
+
+Egy biztonsági tesztnél fontos, hogy valódi sebezhetőség esetén tényleg elbukjon. Ezt kipróbáltuk: a vélemény kiírását ideiglenesen veszélyesre írtuk át (`dangerouslySetInnerHTML`), és a `biztonsag.cy.js` elbukott. A javított kódon átmegy. A 12.1 táblázat „elsőre nem felelt meg” sora pedig valódi hibát talált.
+
+A tesztek írása közben két hibás elvárást is javítani kellett (nem a kódot): a CORS-csomag fix engedélyezett címnél mindig a saját címünket küldi vissza (ez biztonságos, mert a böngésző a támadó oldalán nem adja oda a választ), és a belépési tiltás számlálóját a tesztek között nullázni kell.
+
+## 13. Lighthouse-mérés
+
+A Google Lighthouse a böngészőben méri az oldal teljesítményét, akadálymentességét, a „bevált gyakorlatokat” (pl. konzolhibák, biztonság) és a keresőoptimalizálást (SEO), 0–100 pontos skálán.
+
+**Futtatás:** `npm run test:lighthouse` a `frontend` mappában (kb. 2 perc). A `lighthouse-meres.js` éles buildet készít, elindítja az E2E tesztszervert (mintaadatokkal) és a `vite preview`-t, majd a Lighthouse 13-mal megméri a főoldalt, a kínálatot és egy termékoldalt **mobil** (lassított 4G-hálózat és processzor) és **asztali** nézetben. A HTML riportok a `frontend/reports/lighthouse` mappába kerülnek.
+
+### 13.1 Első mérés és a talált hibák
+
+| Oldal | Nézet | Teljesítmény | Akadálymentesség | Bevált gyakorlatok | SEO | CLS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Főoldal | mobil | 84 | 100 | 96 | 92 | 0 |
+| Kínálat | mobil | 95 | 100 | 96 | 100 | 0 |
+| Termékoldal | mobil | 83 | 100 | 96 | 100 | **0,317** |
+| Főoldal | asztali | 99 | 100 | 96 | 100 | 0 |
+| Kínálat | asztali | 100 | 100 | 96 | 100 | 0 |
+| Termékoldal | asztali | 81 | 100 | 96 | 100 | **0,401** |
+
+(Az első mérés közben a gépen a mutációs teszt is futott, ezért a teljesítményszámok ott pontatlanok; a hibák viszont ettől függetlenek.)
+
+| Hiba | Ok | Javítás |
+| --- | --- | --- |
+| Konzolhiba minden oldalon | az oldal betöltésekor a `/api/auth/profil` vendégnek 401-et adott, amit a böngésző hibaként naplóz | új `/api/auth/munkamenet` végpont, ami vendégnek is 200-at ad (`felhasznalo: null`) |
+| A termékoldal elcsúszik (CLS 0,32–0,40) | amíg a termék töltődött, a betöltő felület rövid volt, a lábléc feljebb látszott, majd leugrott | a betöltő felület kitölti a képernyőt |
+| Renderelést blokkoló külső CSS (kb. 0,9 s) | a betűtípusok a Google Fonts-ról jöttek | saját betűtípusok (`@fontsource`); mellékhatásként a látogató IP-címe sem jut el a Google-hoz (az adatkezelési tájékoztató is frissült) |
+| Konzolhiba a javítás után (CSP) | a Vite a kis fontfájlokat `data:` URL-ként beágyazta, amit a szigorú CSP (`font-src 'self'`) tilt | a fontokat nem ágyazzuk be (a CSP-t nem lazítottuk) |
+| Lassú nyitókép mobilon | a böngésző az 1200 px-es képet töltötte le egy 390 px széles helyre | `srcSet` (474, 736, 1200 px) és `fetchPriority="high"` |
+| SEO: érvénytelen robots.txt (egy mérésnél) | a `vite preview` nem továbbította a robots.txt-t a backendnek, és a mérés közbeni terhelésnél időtúllépés lett | a preview is továbbítja (mint a fejlesztői szerver) |
+
+### 13.2 Mérés a javítások után
+
+| Oldal | Nézet | Teljesítmény | Akadálymentesség | Bevált gyakorlatok | SEO | FCP | LCP | TBT | CLS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Főoldal | mobil | 88 | 100 | 100 | 100 | 0,8 s | 3,9 s | 80 ms | 0 |
+| Kínálat | mobil | 100 | 100 | 100 | 100 | 0,8 s | 0,8 s | 80 ms | 0 |
+| Termékoldal | mobil | 99 | 100 | 100 | 100 | 0,8 s | 0,8 s | 110 ms | 0 |
+| Főoldal | asztali | 99 | 100 | 100 | 100 | 0,2 s | 0,9 s | 0 ms | 0,001 |
+| Kínálat | asztali | 100 | 100 | 100 | 100 | 0,2 s | 0,7 s | 0 ms | 0,001 |
+| Termékoldal | asztali | 100 | 100 | 100 | 100 | 0,2 s | 0,8 s | 0 ms | 0,001 |
+
+FCP: az első tartalom megjelenése; LCP: a legnagyobb tartalmi elem (pl. a nyitókép) megjelenése; TBT: mennyi ideig nem reagál az oldal a betöltés közben; CLS: mennyit ugrál az elrendezés (0,1 alatt jó).
+
+**Ami maradt:** a főoldal mobilon 88 pontos, mert a nyitókép (LCP) egy külső szerverről jön, és mivel az oldalt a JavaScript rajzolja ki, a böngésző csak a JavaScript lefutása után kezdi letölteni. A lassított mobilhálózaton ez kb. 3,9 s. Javítani úgy lehetne, ha a képet a saját szerverünkről szolgálnánk ki, és az `index.html`-ben előre jeleznénk a böngészőnek (preload). Ehhez a kép felhasználási jogát is tisztázni kell, ezért ezt a csapatra hagytuk.
+
+**Korlátok:** a mérés a gépen futó szerverrel, tesztadatokkal készült (a képek egyszerű mintaképek). Éles tárhelyen a tömörítés (gzip/brotli) gyorsít, a hálózati késés lassít; a valódi fotók nagyobbak.
 
