@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import AlkatreszKartya from '../components/AlkatreszKartya';
 import { AutoKartyaVaz } from '../components/AutoKartya';
 import Ikon from '../components/Ikon';
+import Szamlalo from '../components/Szamlalo';
 import { apiKeres } from '../lib/api';
 import { formatSzam } from '../lib/auto';
 import { useSeo } from '../lib/useSeo';
@@ -382,7 +383,7 @@ const Alkatreszek = () => {
                     <div className="autok-eszkoztar">
                         <p className="autok-talalat" aria-live="polite">
                             {betoltes && 'Termékek betöltése…'}
-                            {!betoltes && <><strong>{formatSzam(lapozas.osszes)}</strong> termék</>}
+                            {!betoltes && <><strong><Szamlalo ertek={lapozas.osszes} idotartam={600} /></strong> termék</>}
                             {!betoltes && autoCim && <> · <span className="alkatresz-auto-cimke"><Ikon nev="auto" meret={14} /> {autoCim}</span></>}
                         </p>
                         <label className="autok-rendezes" htmlFor="alkatresz-rendezes">

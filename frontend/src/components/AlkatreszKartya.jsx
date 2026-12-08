@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useKosar } from '../context/kosar';
+import { kosarbaRepules } from '../lib/animacio';
 import { kepMeret } from '../lib/auto';
 import { alkatreszUrl, atlagSzoveg, ft, keszletSzoveg } from '../lib/webshop';
 import Csillagok from './Csillagok';
@@ -18,7 +19,14 @@ export const KosarbaGomb = ({ alkatresz, mennyiseg = 1, nagy = false }) => {
     const maradek = alkatresz.keszlet - kosarban(id);
     const tilt = maradek < mennyiseg;
 
-    const kattintas = () => {
+    const kattintas = (event) => {
+        // a termék képe berepül a fejléc kosár ikonjába (a kártyán vagy a termékoldal galériájában lévő kép)
+        const doboz = event.currentTarget.closest('.alkatresz-kartya, .alkatresz-reszletek');
+        let kep = null;
+        if (doboz) {
+            kep = doboz.querySelector('.auto-kep, .galeria-fo img, .galeria img');
+        }
+        kosarbaRepules(kep || event.currentTarget);
         hozzaadas(id, mennyiseg);
         // pár másodpercig kiírjuk, hogy "Kosárban"
         setJelzes(true);
@@ -40,6 +48,9 @@ export const KosarbaGomb = ({ alkatresz, mennyiseg = 1, nagy = false }) => {
     let osztaly = 'gomb gomb-uveg gomb-kicsi kosarba-gomb';
     if (nagy) {
         osztaly = 'gomb gomb-fo kosarba-gomb';
+    }
+    if (jelzes) {
+        osztaly += ' kosarban';
     }
 
     return (

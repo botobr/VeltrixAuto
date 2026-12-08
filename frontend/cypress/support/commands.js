@@ -105,3 +105,13 @@ Cypress.Commands.add('akadalymentesseg', (beallitasok = {}) => {
         return sorok;
     });
 });
+
+// Csökkentett mozgás bekapcsolása a böngészőben (mint amikor a felhasználó a gépén kikapcsolja az animációkat).
+// Az akadálymentességi ellenőrzésnél kell: egy éppen beúszó (félig átlátszó) elem kontrasztját az axe hibásnak látná.
+Cypress.Commands.add('csokkentettMozgas', (be = true) => {
+    return Cypress.automation('remote:debugger:protocol', {
+        command: 'Emulation.setEmulatedMedia',
+        params: { media: 'screen', features: [{ name: 'prefers-reduced-motion', value: be ? 'reduce' : 'no-preference' }] },
+    });
+});
+

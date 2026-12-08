@@ -432,10 +432,12 @@ const Fiok = () => {
             </div>
 
             <section className="fiok-tartalom" role="tabpanel">
-                {lap === 'kedvencek' && <Kedvencek />}
-                {lap === 'rendelesek' && <Rendelesek />}
-                {lap === 'keresesek' && <Keresesek />}
-                {lap === 'profil' && <Profil />}
+                <div key={lap} className="ful-tartalom">
+                    {lap === 'kedvencek' && <Kedvencek />}
+                    {lap === 'rendelesek' && <Rendelesek />}
+                    {lap === 'keresesek' && <Keresesek />}
+                    {lap === 'profil' && <Profil />}
+                </div>
             </section>
         </main>
     );

@@ -14,6 +14,16 @@ const ellenoriz = (utvonal, beallitasok = {}) => {
     cy.akadalymentesseg();
 };
 
+// Az animációk alatt az elemek egy pillanatig átlátszóak, ezért csökkentett mozgással ellenőrzünk
+// (ilyenkor az oldal azonnal a végső állapotában jelenik meg).
+before(() => {
+    cy.csokkentettMozgas(true);
+});
+
+after(() => {
+    cy.csokkentettMozgas(false);
+});
+
 describe('Akadálymentesség – nyilvános oldalak', () => {
     beforeEach(() => {
         cy.visszaallitas();

@@ -6,6 +6,7 @@ import { formatDatum } from '../lib/auto';
 import { atlagSzoveg } from '../lib/webshop';
 import Csillagok from './Csillagok';
 import Ikon from './Ikon';
+import Szamlalo from './Szamlalo';
 import './Ertekelesek.css';
 
 const STATUSZ_SZOVEG = {
@@ -173,7 +174,7 @@ const Ertekelesek = ({ alkatresz }) => {
                     {adat.darab > 0 ? (
                         <div className="ertekeles-osszegzes uveg">
                             <div className="ertekeles-atlag">
-                                <strong>{atlagSzoveg(adat.atlag)}</strong>
+                                <strong><Szamlalo ertek={adat.atlag} formatum={atlagSzoveg} tizedes={1} /></strong>
                                 <Csillagok ertek={adat.atlag} meret={18} />
                                 <span>{adat.darab} értékelés</span>
                             </div>

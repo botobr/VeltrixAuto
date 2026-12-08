@@ -80,7 +80,9 @@ const Admin = () => {
             </div>
 
             <section className="admin-tartalom" role="tabpanel">
-                <Tartalom />
+                <div key={aktiv.kulcs} className="ful-tartalom">
+                    <Tartalom />
+                </div>
             </section>
         </main>
     );

@@ -159,7 +159,8 @@ A részletes leírás és az összes teszteset: [backend/tests/tesztelesi_dokume
 - **A tesztek nem nyúlnak az éles adatokhoz.** Az integrációs és az E2E tesztek is saját, memóriában futó adatbázist indítanak. A Cloudinary, a Stripe, a Billingo és az e-mail helyett kamu függvények futnak.
 - **Szándékos hibák:** a `npm test` eredményében **2 szándékosan sikertelen** teszt van (`fail demo`). Ezek a tesztelési dokumentáció példái arra, hogy a teszt észreveszi az eltérést.
 - **Első futtatás:** a MongoDB egyszer letöltődik (kb. 100 MB), ezért az első futtatás lassabb, és néha időtúllépéssel elbukik. Ilyenkor csak futtasd újra.
-- **Akadálymentesség:** az `akadalymentesseg.cy.js` az oldal összes fő nézetét ellenőrzi az axe-core-ral (WCAG 2.1 A és AA szabályok). Bármelyik Cypress tesztben használható a `cy.akadalymentesseg()` parancs.
+- **Akadálymentesség:** az `akadalymentesseg.cy.js` az oldal összes fő nézetét ellenőrzi az axe-core-ral (WCAG 2.1 A és AA szabályok). Bármelyik Cypress tesztben használható a `cy.akadalymentesseg()` parancs. Az ellenőrzés csökkentett mozgással fut (`cy.csokkentettMozgas()`), mert egy éppen beúszó, félig átlátszó elem kontrasztját az axe hibásnak látná.
+- **Animációk:** a mikroanimációk (kosárba repülés, felpörgő számok, oldal- és fülátmenet, pattanó szív, megrázkódó hibaüzenet, növekvő diagramok, görgetésre előtűnő szekciók stb.) a `frontend/src/animaciok.css`-ben és a `frontend/src/lib/animacio.js`-ben vannak. Ha a felhasználó a gépén csökkentett mozgást kér (`prefers-reduced-motion`), egyik sem fut.
 - **Windows és a frontend unit tesztek:** az `npm test` egy kis indítón keresztül fut (`vitest-inditas.js`), mert a VS Code terminálja kisbetűs meghajtóval (`c:\...`) nyitja meg a mappát, és ilyenkor a Vitest magában elbukna.
 - **E2E portok:** az E2E tesztek a 3601-es (backend) és az 5174-es (frontend) portot használják, így a fejlesztői szerverek mellett is futtathatók.
 

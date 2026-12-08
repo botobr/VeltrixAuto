@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { oldalKulcs } from './lib/animacio';
 import './App.css';
 import Lablec, { CookieSav, OsszehasonlitasSav } from './components/Lablec';
 import Nav from './components/Nav';
@@ -56,6 +57,13 @@ const VedettOldal = ({ children, jog: szuksegesJog }) => {
     return children;
 };
 
+// Oldalátmenet: az útvonal váltásakor az új oldal finoman beúszik (animaciok.css).
+// A szűrők (?marka=...) változásakor nem animál, csak ha másik oldalra lép.
+const OldalAtmenet = ({ children }) => {
+    const { pathname } = useLocation();
+    return <div key={oldalKulcs(pathname)} className="oldal-atmenet">{children}</div>;
+};
+
 // oldalváltáskor az oldal tetejére görgetünk
 const GorgetesFelulre = () => {
     const { pathname, hash } = useLocation();
@@ -79,6 +87,7 @@ function App() {
                         <Nav />
                         <div id="tartalom" className="app-tartalom">
                             <Suspense fallback={<Betoltes />}>
+                                <OldalAtmenet>
                                 <Routes>
                                     <Route path="/" element={<Home />} />
                                     <Route path="/autok" element={<Autok />} />
@@ -108,6 +117,7 @@ function App() {
                                     <Route path="/feltolt" element={<Navigate to="/admin/autok/uj" replace />} />
                                     <Route path="*" element={<NemTalalhato />} />
                                 </Routes>
+                                </OldalAtmenet>
                             </Suspense>
                         </div>
                         <Lablec />

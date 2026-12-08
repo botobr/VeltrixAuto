@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Ikon from '../../components/Ikon';
+import Szamlalo from '../../components/Szamlalo';
 import { useFelhasznalo } from '../../context/felhasznalo';
 import { apiKeres } from '../../lib/api';
 import { autoNev, autoUrl, formatDatum, formatSzam, formatTizedes, kepMeret } from '../../lib/auto';
@@ -105,21 +106,21 @@ const AutoCella = ({ auto }) => (
 const BevetelKartya = ({ bevetel, idoszakSzoveg, elozoSzoveg }) => (
     <section className="db-kartya uveg db-hero" aria-labelledby="db-bevetel-cim">
         <h2 id="db-bevetel-cim" className="db-hero-cimke"><Ikon nev="penz" meret={16} /> Bevétel · {idoszakSzoveg}</h2>
-        <p className="db-hero-ertek" title={ft(bevetel.idoszak)}>{ftKompakt(bevetel.idoszak)}</p>
+        <p className="db-hero-ertek" title={ft(bevetel.idoszak)}><Szamlalo ertek={bevetel.idoszak} formatum={ftKompakt} /></p>
         <Valtozas ertek={bevetel.valtozas} viszonyitas={elozoSzoveg} />
 
         <dl className="db-hero-statok">
             <div>
                 <dt>Eladott autó</dt>
-                <dd>{formatSzam(bevetel.eladottDb)}{bevetel.elozoEladottDb !== null && <small> (előtte {formatSzam(bevetel.elozoEladottDb)})</small>}</dd>
+                <dd><Szamlalo ertek={bevetel.eladottDb} />{bevetel.elozoEladottDb !== null && <small> (előtte <Szamlalo ertek={bevetel.elozoEladottDb} />)</small>}</dd>
             </div>
             <div>
                 <dt>Átlagos eladási ár</dt>
-                <dd title={bevetel.atlagAr !== null ? ft(bevetel.atlagAr) : undefined}>{bevetel.atlagAr !== null ? ftKompakt(bevetel.atlagAr) : '–'}</dd>
+                <dd title={bevetel.atlagAr !== null ? ft(bevetel.atlagAr) : undefined}>{bevetel.atlagAr !== null ? <Szamlalo ertek={bevetel.atlagAr} formatum={ftKompakt} /> : '–'}</dd>
             </div>
             <div>
                 <dt>Átlagos eladási idő</dt>
-                <dd>{bevetel.atlagNap !== null ? `${formatSzam(bevetel.atlagNap)} nap` : '–'}</dd>
+                <dd>{bevetel.atlagNap !== null ? <><Szamlalo ertek={bevetel.atlagNap} /> nap</> : '–'}</dd>
             </div>
             <div>
                 <dt>Átlagos árengedmény</dt>
@@ -128,7 +129,7 @@ const BevetelKartya = ({ bevetel, idoszakSzoveg, elozoSzoveg }) => (
         </dl>
 
         <p className="db-hero-lab">
-            Összes rögzített bevétel: <strong>{ft(bevetel.osszes)}</strong> · {formatSzam(bevetel.osszesEladott)} eladott autó
+            Összes rögzített bevétel: <strong><Szamlalo ertek={bevetel.osszes} formatum={ft} /></strong> · <Szamlalo ertek={bevetel.osszesEladott} /> eladott autó
         </p>
         {bevetel.osszesEladott === 0 && (
             <p className="db-sugo">
@@ -143,16 +144,16 @@ const BevetelKartya = ({ bevetel, idoszakSzoveg, elozoSzoveg }) => (
 const EladasKartya = ({ eladasok, idoszakSzoveg, elozoSzoveg }) => (
     <section className="db-kartya uveg db-hero" aria-labelledby="db-eladas-cim">
         <h2 id="db-eladas-cim" className="db-hero-cimke"><Ikon nev="auto" meret={16} /> Eladott autók · {idoszakSzoveg}</h2>
-        <p className="db-hero-ertek">{formatSzam(eladasok.idoszak)}</p>
+        <p className="db-hero-ertek"><Szamlalo ertek={eladasok.idoszak} /></p>
         <Valtozas ertek={eladasok.valtozas} viszonyitas={elozoSzoveg} />
         <dl className="db-hero-statok">
             <div>
                 <dt>Előző időszakban</dt>
-                <dd>{eladasok.elozo !== null ? formatSzam(eladasok.elozo) : '–'}</dd>
+                <dd>{eladasok.elozo !== null ? <Szamlalo ertek={eladasok.elozo} /> : '–'}</dd>
             </div>
             <div>
                 <dt>Átlagos eladási idő</dt>
-                <dd>{eladasok.atlagNap !== null ? `${formatSzam(eladasok.atlagNap)} nap` : '–'}</dd>
+                <dd>{eladasok.atlagNap !== null ? <><Szamlalo ertek={eladasok.atlagNap} /> nap</> : '–'}</dd>
             </div>
         </dl>
     </section>
@@ -179,19 +180,19 @@ const WebshopBlokk = ({ webshop: w, idoszakSzoveg, elozoSzoveg, jog }) => {
                 {penzugy && (
                     <div className="kpi">
                         <span className="kpi-cimke">Webshop bevétel</span>
-                        <strong className="kpi-ertek" title={ft(w.bevetel)}>{ftKompakt(w.bevetel)}</strong>
+                        <strong className="kpi-ertek" title={ft(w.bevetel)}><Szamlalo ertek={w.bevetel} formatum={ftKompakt} /></strong>
                         <Valtozas ertek={w.bevetelValtozas} viszonyitas={elozoSzoveg} />
                     </div>
                 )}
                 <div className="kpi">
                     <span className="kpi-cimke">Rendelések</span>
-                    <strong className="kpi-ertek">{formatSzam(w.rendelesek)}</strong>
+                    <strong className="kpi-ertek"><Szamlalo ertek={w.rendelesek} /></strong>
                     <Valtozas ertek={w.rendelesValtozas} viszonyitas={elozoSzoveg} />
                 </div>
-                {penzugy && <Csempe cimke="Átlagos kosárérték" ertek={w.atlagKosar !== null ? ftKompakt(w.atlagKosar) : '–'} megjegyzes="lemondott rendelések nélkül" />}
-                <Csempe cimke="Teendő rendelés" ertek={formatSzam(w.teendo)} link={link('rendelesek')}
+                {penzugy && <Csempe cimke="Átlagos kosárérték" ertek={w.atlagKosar !== null ? <Szamlalo ertek={w.atlagKosar} formatum={ftKompakt} /> : '–'} megjegyzes="lemondott rendelések nélkül" />}
+                <Csempe cimke="Teendő rendelés" ertek={<Szamlalo ertek={w.teendo} />} link={link('rendelesek')}
                     megjegyzes={`${w.fizetesreVar} fizetésre vár`} />
-                <Csempe cimke="Fogyó készlet" ertek={formatSzam(w.alacsonyKeszlet)} link={link('alkatreszek')}
+                <Csempe cimke="Fogyó készlet" ertek={<Szamlalo ertek={w.alacsonyKeszlet} />} link={link('alkatreszek')}
                     megjegyzes={`${w.elfogyott} elfogyott · ${w.termekek} aktív termék`} />
             </div>
             {w.top.length > 0 && (
@@ -287,16 +288,16 @@ const Dashboard = ({ adat, idoszakSzoveg, elozoSzoveg, jog }) => {
             </div>}
 
             <div className="kpi-sor">
-                <Csempe cimke="Készleten" ertek={formatSzam(keszlet.db)} link="/admin?lap=hirdetesek"
+                <Csempe cimke="Készleten" ertek={<Szamlalo ertek={keszlet.db} />} link="/admin?lap=hirdetesek"
                     megjegyzes={`${keszlet.statuszok.foglalt} foglalva · ${keszlet.kiemelt} kiemelt`} />
-                <Csempe cimke="Készletérték" ertek={ftKompakt(keszlet.ertek)} title={ft(keszlet.ertek)} megjegyzes="a nem eladott autók vételára" />
-                <Csempe cimke="Átlagos vételár" ertek={keszlet.atlagAr !== null ? ftKompakt(keszlet.atlagAr) : '–'}
+                <Csempe cimke="Készletérték" ertek={<Szamlalo ertek={keszlet.ertek} formatum={ftKompakt} />} title={ft(keszlet.ertek)} megjegyzes="a nem eladott autók vételára" />
+                <Csempe cimke="Átlagos vételár" ertek={keszlet.atlagAr !== null ? <Szamlalo ertek={keszlet.atlagAr} formatum={ftKompakt} /> : '–'}
                     title={keszlet.atlagAr !== null ? ft(keszlet.atlagAr) : undefined} megjegyzes="készleten lévő autók" />
-                <Csempe cimke="Átlagos állásidő" ertek={keszlet.atlagNap !== null ? `${formatSzam(keszlet.atlagNap)} nap` : '–'}
+                <Csempe cimke="Átlagos állásidő" ertek={keszlet.atlagNap !== null ? <><Szamlalo ertek={keszlet.atlagNap} /> nap</> : '–'}
                     megjegyzes={`${keszlet.regi} autó ${keszlet.regiHatarNap} napnál régebben`} />
-                <Csempe cimke="Érdeklődés" ertek={formatSzam(erdeklodesek.idoszak)} link="/admin?lap=erdeklodesek"
+                <Csempe cimke="Érdeklődés" ertek={<Szamlalo ertek={erdeklodesek.idoszak} />} link="/admin?lap=erdeklodesek"
                     megjegyzes={`${erdeklodesek.uj} új, megválaszolatlan`} />
-                <Csempe cimke="Regisztrált vásárló" ertek={formatSzam(felhasznalok.felhasznalo)} link={jog('felhasznaloKezeles') ? '/admin?lap=felhasznalok' : undefined}
+                <Csempe cimke="Regisztrált vásárló" ertek={<Szamlalo ertek={felhasznalok.felhasznalo} />} link={jog('felhasznaloKezeles') ? '/admin?lap=felhasznalok' : undefined}
                     megjegyzes={`${felhasznalok.ujak} új · ${idoszakSzoveg}`} />
             </div>
 
@@ -335,8 +336,8 @@ const Dashboard = ({ adat, idoszakSzoveg, elozoSzoveg, jog }) => {
                         </div>
                     </div>
                     <dl className="db-mini-statok">
-                        <div><dt><Ikon nev="szem" meret={15} /> Adatlap-megtekintés</dt><dd>{formatSzam(forgalom.megtekintesek)}</dd></div>
-                        <div><dt><Ikon nev="telefon" meret={15} /> Telefonszám-kattintás</dt><dd>{formatSzam(forgalom.telefonKattintasok)}</dd></div>
+                        <div><dt><Ikon nev="szem" meret={15} /> Adatlap-megtekintés</dt><dd><Szamlalo ertek={forgalom.megtekintesek} /></dd></div>
+                        <div><dt><Ikon nev="telefon" meret={15} /> Telefonszám-kattintás</dt><dd><Szamlalo ertek={forgalom.telefonKattintasok} /></dd></div>
                         <div>
                             <dt><Ikon nev="level" meret={15} /> Érdeklődés állapota</dt>
                             <dd className="db-mini-reszlet">{erdeklodesek.uj} új · {erdeklodesek.folyamatban} folyamatban · {erdeklodesek.lezart} lezárt</dd>

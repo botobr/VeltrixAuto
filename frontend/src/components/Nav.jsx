@@ -95,7 +95,7 @@ const Nav = () => {
                         <Link className="nav-kosar ikon-gomb" to="/kosar" title="Kosár">
                             <Ikon nev="kosar" meret={19} />
                             <span className="sr-only">Kosár</span>
-                            {kosarDarab > 0 && <span className="nav-jelveny">{kosarDarab > 99 ? '99+' : kosarDarab}</span>}
+                            {kosarDarab > 0 && <span key={kosarDarab} className="nav-jelveny">{kosarDarab > 99 ? '99+' : kosarDarab}</span>}
                             {kosarDarab > 0 && <span className="sr-only"> termék</span>}
                         </Link>
                         {felhasznalo ? (
@@ -103,7 +103,7 @@ const Nav = () => {
                                 <Link className="nav-felhasznalo" to="/fiok" title="Fiókom">
                                     <span className="nav-avatar" aria-hidden="true">
                                         {monogram}
-                                        {kedvencekSzama > 0 && <span className="nav-jelveny">{kedvencekSzama}</span>}
+                                        {kedvencekSzama > 0 && <span key={kedvencekSzama} className="nav-jelveny">{kedvencekSzama}</span>}
                                     </span>
                                     <span className="nav-felhasznalo-nev">{felhasznalo.nev || felhasznalo.email}</span>
                                 </Link>

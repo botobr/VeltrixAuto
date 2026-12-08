@@ -117,7 +117,7 @@ export const OszlopDiagram = ({
                     {max === 0 && uresSzoveg && <p className="db-diagram-ures">{uresSzoveg}</p>}
                     <div className="diagram-oszlopok" onPointerLeave={() => setAktiv(null)}>
                         {sor.map((elem, i) => (
-                            <div key={elem.kulcs} className={`diagram-sav ${aktiv === i ? 'aktiv' : ''}`} onPointerEnter={() => setAktiv(i)}>
+                            <div key={elem.kulcs} className={`diagram-sav ${aktiv === i ? 'aktiv' : ''}`} style={{ '--sorszam': i }} onPointerEnter={() => setAktiv(i)}>
                                 {elem.ertek > 0 && <span className="diagram-oszlop" style={{ height: `${(elem.ertek / teteje) * 100}%` }} />}
                                 {aktiv === i && (
                                     <span className={`diagram-tipp ${i >= sor.length * 0.7 ? 'balra' : ''}`} role="tooltip">

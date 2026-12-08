@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import AutoKartya, { AutoKartyaVaz } from '../components/AutoKartya';
 import Ikon from '../components/Ikon';
+import Szamlalo from '../components/Szamlalo';
 import SzuroPanel from '../components/SzuroPanel';
 import { useFelhasznalo } from '../context/felhasznalo';
 import { apiKeres } from '../lib/api';
@@ -335,7 +336,7 @@ const Autok = () => {
                     <h2 id="autok-cim" className="sr-only">Találatok</h2>
                     <div className="autok-eszkoztar">
                         <p className="autok-talalat" aria-live="polite">
-                            {betoltes ? 'Autók betöltése…' : <><strong>{formatSzam(lapozas.osszes)}</strong> találat</>}
+                            {betoltes ? 'Autók betöltése…' : <><strong><Szamlalo ertek={lapozas.osszes} idotartam={600} /></strong> találat</>}
                         </p>
                         <div className="autok-eszkoztar-jobb">
                             <button className="gomb gomb-uveg gomb-kicsi autok-szuro-gomb" type="button" onClick={() => setPanelNyitva(true)}>

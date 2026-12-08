@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AutoKartya, { AutoKartyaVaz } from '../components/AutoKartya';
 import Ikon from '../components/Ikon';
+import Szamlalo from '../components/Szamlalo';
 import { apiKeres } from '../lib/api';
 import { formatSzam } from '../lib/auto';
 import { CEG } from '../lib/ceg';
@@ -155,7 +156,7 @@ const Home = () => {
                     <dl className="home-statok">
                         <div>
                             <dt>Elérhető autó</dt>
-                            <dd>{adatok.osszes === null ? '—' : formatSzam(adatok.osszes)}</dd>
+                            <dd>{adatok.osszes === null ? '—' : <Szamlalo ertek={adatok.osszes} />}</dd>
                         </div>
                         <div>
                             <dt>Márka</dt>

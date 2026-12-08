@@ -6,6 +6,8 @@ import Ikon from './Ikon';
 
 // Kedvenc gomb (szív). Ha nincs bejelentkezve, a belépés oldalra visz.
 export const KedvencGomb = ({ auto, cimkevel = false, className = '' }) => {
+    // a szív megpattan, amikor rákattint (animaciok.css)
+    const [pattan, setPattan] = useState(false);
     const { felhasznalo, kedvencValtas } = useFelhasznalo();
     const navigate = useNavigate();
     const location = useLocation();
@@ -26,6 +28,7 @@ export const KedvencGomb = ({ auto, cimkevel = false, className = '' }) => {
         }
         setHiba('');
         try {
+            setPattan(true);
             await kedvencValtas(auto._id);
         } catch (error) {
             setHiba(error.message);
@@ -41,11 +44,16 @@ export const KedvencGomb = ({ auto, cimkevel = false, className = '' }) => {
         osztaly = 'ikon-gomb kedvenc-gomb aktiv ' + className;
     }
 
+    if (pattan) {
+        osztaly += ' pattan';
+    }
+
     return (
         <button
             type="button"
             className={osztaly}
             onClick={kattintas}
+            onAnimationEnd={() => setPattan(false)}
             aria-pressed={kedvenc}
             aria-label={cimkevel ? undefined : leiras}
             title={hiba || felirat}

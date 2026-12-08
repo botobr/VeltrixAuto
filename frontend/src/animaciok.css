@@ -1,0 +1,281 @@
+/* Mikroanimációk.
+   Mind csak akkor fut, ha a felhasználó nem kért csökkentett mozgást (prefers-reduced-motion).
+   A kosárba repülés és a felpörgő számok JavaScriptben vannak: lib/animacio.js. */
+
+@media (prefers-reduced-motion: no-preference) {
+
+    /* ---------- Oldalváltás és fülváltás ---------- */
+
+    .oldal-atmenet {
+        animation: oldal-be 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .ful-tartalom {
+        animation: oldal-be 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* ---------- Gombok ---------- */
+
+    /* lenyomáskor kicsit „besüpped” */
+    .gomb:active:not(:disabled),
+    .ikon-gomb:active:not(:disabled),
+    .szoveg-gomb:active:not(:disabled) {
+        transform: scale(0.96);
+        transition-duration: 60ms;
+    }
+
+    /* a gomb ikonja hoverre kicsit megmozdul */
+    .gomb:hover:not(:disabled) .ikon {
+        transform: translateX(2px);
+    }
+
+    .gomb .ikon {
+        transition: transform 180ms ease;
+    }
+
+    /* ---------- Fejléc: a kosár és a kedvencek számjelvénye megpattan, ha változik ---------- */
+
+    .nav-jelveny {
+        animation: pattanas 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    }
+
+    /* ---------- Kedvenc szív ---------- */
+
+    .kedvenc-gomb.pattan .ikon {
+        animation: sziv 520ms cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .kedvenc-gomb.pattan::after {
+        animation: gyuru 520ms ease-out;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        content: '';
+        inset: 0;
+        pointer-events: none;
+        position: absolute;
+    }
+
+    .kedvenc-gomb {
+        position: relative;
+    }
+
+    /* ---------- Kosárba gomb: a pipa megpattan ---------- */
+
+    .kosarba-gomb.kosarban .ikon {
+        animation: pattanas 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    /* ---------- Kosár ---------- */
+
+    .kosar-tetel {
+        transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    /* eltávolításkor elhalványul és kicsúszik */
+    .kosar-tetel.tavozik {
+        opacity: 0;
+        transform: translateX(-24px);
+    }
+
+    .kupon-bevaltva {
+        animation: becsuszas 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .osszesito-kedvezmeny {
+        animation: kiemeles 1200ms ease both;
+    }
+
+    .ingyenes-szallitas {
+        animation: becsuszas 380ms ease both;
+    }
+
+    /* ---------- Üzenetek ---------- */
+
+    /* a hibaüzenet megjelenéskor megrázkódik, hogy feltűnjön */
+    .uzenet-hiba[role='alert'] {
+        animation: razkodas 420ms ease both;
+    }
+
+    .uzenet-siker {
+        animation: becsuszas 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* ---------- Űrlapmezők ---------- */
+
+    .bemenet {
+        transition: border-color 180ms ease, box-shadow 220ms ease, background 180ms ease;
+    }
+
+    /* ---------- Értékelések ---------- */
+
+    .eloszlas-sav span {
+        animation: sav-no 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        transform-origin: left center;
+    }
+
+    .csillag-valaszto .ikon {
+        transition: transform 160ms ease;
+    }
+
+    .csillag-valaszto label:hover .ikon {
+        transform: scale(1.18) rotate(-6deg);
+    }
+
+    .csillag-valaszto label.aktiv .ikon {
+        animation: pattanas 360ms cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .ertekeles-lista .ertekeles {
+        animation: beuszas 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .ertekeles-lista .ertekeles:nth-child(2) { animation-delay: 80ms; }
+    .ertekeles-lista .ertekeles:nth-child(3) { animation-delay: 160ms; }
+    .ertekeles-lista .ertekeles:nth-child(n + 4) { animation-delay: 240ms; }
+
+    /* ---------- Rendelés: a lépések egymás után „teljesülnek” ---------- */
+
+    .rendeles-lepesek li {
+        animation: beuszas 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .rendeles-lepesek li:nth-child(2) { animation-delay: 90ms; }
+    .rendeles-lepesek li:nth-child(3) { animation-delay: 180ms; }
+    .rendeles-lepesek li:nth-child(4) { animation-delay: 270ms; }
+    .rendeles-lepesek li:nth-child(5) { animation-delay: 360ms; }
+
+    .rendeles-lepesek li.aktualis span {
+        animation: lukteto 1800ms ease-in-out 600ms infinite;
+    }
+
+    .rendeles-lemondas {
+        animation: becsuszas 300ms ease both;
+    }
+
+    /* ---------- Admin ---------- */
+
+    /* a rendeléskártya lenyílik */
+    .rendeles-kartya-tartalom {
+        animation: lenyilas 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        transform-origin: top center;
+    }
+
+    .rendeles-kartya-fej .ikon {
+        transition: transform 220ms ease;
+    }
+
+    /* dashboard: az oszlopok és a sávok „felnőnek” */
+    .diagram-oszlop {
+        animation: oszlop-no 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation-delay: calc(var(--sorszam, 0) * 18ms);
+        transform-origin: bottom center;
+    }
+
+    .db-sav,
+    .db-szegmens-sav > span {
+        animation: sav-no 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        transform-origin: left center;
+    }
+
+    .kpi,
+    .db-kartya {
+        transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+
+    .kpi:hover {
+        transform: translateY(-3px);
+    }
+
+    .admin-ertekeles,
+    .erdeklodes,
+    .rendeles-kartya {
+        animation: beuszas 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* ---------- Görgetésre előtűnő szekciók (ahol a böngésző tudja) ---------- */
+
+    @supports (animation-timeline: view()) {
+        .reszletek-blokk,
+        .home-szekcio,
+        .home-cta,
+        .lablec {
+            animation: elotunes linear both;
+            animation-range: entry 0% entry 40%;
+            animation-timeline: view();
+        }
+    }
+}
+
+/* ---------- A kosárba repülő kép (a JavaScript hozza létre) ---------- */
+
+.kosarba-repulo {
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Keyframe-ek ---------- */
+
+@keyframes oldal-be {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pattanas {
+    0% { transform: scale(0.6); }
+    60% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+@keyframes sziv {
+    0% { transform: scale(1); }
+    25% { transform: scale(0.75); }
+    60% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+
+@keyframes gyuru {
+    from { opacity: 0.7; transform: scale(0.6); }
+    to { opacity: 0; transform: scale(1.9); }
+}
+
+@keyframes becsuszas {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes kiemeles {
+    0% { background: rgba(143, 207, 117, 0.28); }
+    100% { background: transparent; }
+}
+
+@keyframes razkodas {
+    0%, 100% { transform: none; }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+}
+
+@keyframes sav-no {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes oszlop-no {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+@keyframes lenyilas {
+    from { opacity: 0; transform: scaleY(0.96) translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes lukteto {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232, 192, 106, 0.55); }
+    50% { box-shadow: 0 0 0 8px rgba(232, 192, 106, 0); }
+}
+
+@keyframes elotunes {
+    from { opacity: 0.15; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+}

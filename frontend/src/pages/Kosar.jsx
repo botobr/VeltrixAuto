@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { mozgasCsokkentve } from '../lib/animacio';
 import { Link } from 'react-router-dom';
 import Ikon from '../components/Ikon';
+import Szamlalo from '../components/Szamlalo';
 import { useKosar } from '../context/kosar';
 import { kepMeret } from '../lib/auto';
 import { useKosarEllenorzes } from '../lib/useKosarEllenorzes';
@@ -33,7 +35,7 @@ export const Osszesito = ({ osszegek, kuponKod = null, szallitasKivalasztva = fa
                 <dd>{szallitas}</dd>
             </div>
             {osszegek.kezelesiDij > 0 && <div><dt>Kezelési díj</dt><dd>{ft(osszegek.kezelesiDij)}</dd></div>}
-            <div className="osszesito-vegosszeg"><dt>Fizetendő</dt><dd>{ft(osszegek.vegosszeg)}</dd></div>
+            <div className="osszesito-vegosszeg"><dt>Fizetendő</dt><dd><Szamlalo ertek={osszegek.vegosszeg} formatum={ft} nullarol={false} idotartam={500} /></dd></div>
             {children}
         </dl>
     );
@@ -85,6 +87,20 @@ const KuponMezo = ({ kupon, kuponHiba }) => {
 // a kosár oldal
 const Kosar = () => {
     const { mennyisegBeallitas, eltavolitas } = useKosar();
+    // a törlés alatt álló tétel (elhalványul, mielőtt eltűnik)
+    const [tavozo, setTavozo] = useState(null);
+
+    const torlesAnimacioval = (id) => {
+        if (mozgasCsokkentve()) {
+            eltavolitas(id);
+            return;
+        }
+        setTavozo(id);
+        setTimeout(() => {
+            eltavolitas(id);
+            setTavozo(null);
+        }, 220);
+    };
     const { adat, hiba, betolt, ures } = useKosarEllenorzes();
     useSeo({ cim: 'Kosár', noindex: true });
 
@@ -124,7 +140,7 @@ const Kosar = () => {
             <div className={betolt ? 'webshop-elrendezes webshop-tolt' : 'webshop-elrendezes'} aria-busy={betolt}>
                 <section className="uveg kosar-tetelek" aria-label="Kosár tételei">
                     {adat.tetelek.map((t) => (
-                        <article key={t.id} className={t.hiba ? 'kosar-tetel kosar-tetel-hiba' : 'kosar-tetel'}>
+                        <article key={t.id} className={'kosar-tetel' + (t.hiba ? ' kosar-tetel-hiba' : '') + (tavozo === t.id ? ' tavozik' : '')}>
                             {/* a kép ugyanoda visz, mint a név, ezért a felolvasó és a Tab átugorja */}
                             <Link to={alkatreszUrl(t)} className="kosar-kep" tabIndex={-1} aria-hidden="true">
                                 {t.kep ? <img src={kepMeret(t.kep, 200)} alt="" /> : <span>VELTRIX</span>}
@@ -149,7 +165,7 @@ const Kosar = () => {
                                     </button>
                                 </div>
                                 <strong className="kosar-sorosszeg">{ft(t.sorosszeg)}</strong>
-                                <button type="button" className="szoveg-gomb kosar-torles" onClick={() => eltavolitas(t.id)}>Eltávolítás</button>
+                                <button type="button" className="szoveg-gomb kosar-torles" onClick={() => torlesAnimacioval(t.id)}>Eltávolítás</button>
                             </div>
                         </article>
                     ))}

@@ -375,6 +375,7 @@ A tesztek a böngésző helyett jsdom-ban futnak. A szervert nem hívják meg: a
 | `tarolo.test.js` | 5 | localStorage / sessionStorage írás-olvasás, hibás JSON, elérhetetlen tároló (privát mód) |
 | `api.test.js` | 4 | GET sütikkel (Content-Type fejléc nélkül), POST JSON törzzsel, hibaüzenet és státusz a szervertől, nem JSON hibaválasz |
 | `useSeo.test.jsx` | 5 | oldal címe, meta adatok, canonical link, noindex, JSON-LD be- és kikerül, alapleírás az Open Graphban, a következő oldalon eltűnő kép és canonical |
+| `animacio.test.js` | 9 | csökkentett mozgás felismerése; felpörgő szám: 0-ról a pontos célértékig, csak változáskor (végösszeg), csökkentett mozgásnál azonnal; a kosárba repülés kimarad, ha nem kell; az oldalátmenet kulcsa (a szép cím ugyanaz az oldal) |
 | `useKosarEllenorzes.test.jsx` | 7 | üres kosárnál nincs kérés, a kosár, a módok és a kuponkód elküldése, a nem kapható termék kikerül a kosárból (a kapható nem), hibaüzenet, megszakított kérésnél nincs hibaüzenet, az oldal elhagyásakor a kérés megszakad |
 
 ### 8.5 E2E tesztek (`frontend/cypress/e2e/*.cy.js`)
@@ -386,6 +387,7 @@ A tesztszerver minden teszt előtt visszaállítja az ismert tesztadatokat (3 fe
 | `bejelentkezes_teszt.cy.js` | 7 | belépés a menüből és visszairányítás, hibás jelszó, admin belépés, kijelentkezés, védett oldal; regisztráció e-mail-megerősítéssel, foglalt e-mail-cím |
 | `autok.cy.js` | 5 | kínálat és márkaszűrő, adatlap az illő alkatrészekkel, árcsökkenés címke és régi ár, érdeklődés küldése, kedvencek és az árértesítő kapcsolója |
 | `webshop.cy.js` | 10 | „Melyik autódhoz?” szűrés, kategória/akció/rendezés, termékoldal; kosár, rendelés utánvéttel, kuponkóddal és átutalással, mentett címek, lemondás a vevő részéről, elfogyott termék a pénztárban |
+| `animaciok.cy.js` | 4 | a termék képe berepül a kosárba, a számok a pontos értéken állnak meg, a kedvenc szív megpattan; csökkentett mozgásnál nincs animáció |
 | `biztonsag.cy.js` | 1 | XSS: a véleményben és az érdeklődésben küldött HTML/JavaScript szövegként jelenik meg a vásárlói és az admin felületen |
 | `ertekelesek.cy.js` | 4 | „Értesíts, ha újra kapható” feliratkozás és e-mail a készlet feltöltésekor; értékelés a kártyán és a termékoldalon; vásárló értékel, admin jóváhagyja; elutasított értékelés nem jelenik meg |
 | `api-dokumentacio.cy.js` | 1 | a Swagger oldal betölt; bejelentkezés nélkül a profil 401, a Swagger oldalon belépve 200 (a végpontok kipróbálhatók) |
@@ -406,8 +408,8 @@ Az akadálymentességi teszt első futtatása **33 hibajelzést** adott (szabál
 | Tesztcsomag | Tesztek | Sikeres | Sikertelen |
 | --- | :---: | :---: | :---: |
 | Backend (`npm test`): unit + integrációs | 187 | 185 | 2 (szándékos, T05 és T06) |
-| Frontend unit (`npm test`) | 64 | 64 | 0 |
-| E2E + akadálymentesség (`npm run e2e`) | 56 | 56 | 0 |
+| Frontend unit (`npm test`) | 73 | 73 | 0 |
+| E2E + akadálymentesség (`npm run e2e`) | 60 | 60 | 0 |
 
 ### 8.7 A tesztek által megtalált hibák (példák)
 
@@ -415,6 +417,7 @@ A tesztek fejlesztés közben valódi hibákat is megtaláltak. Néhány példa:
 
 - **Elakadó számlázás:** ha a számla kiállítása egyszer nem sikerült, a „számla készül” jelzés bent maradt az adatbázisban, így az újrapróbálás sem működött. Ezt a `webshop-szamlazas.test.js` vette észre, és javítva lett.
 - **Kijelentkezés védett oldalról:** a Fiók oldalról kijelentkezve az oldal a belépésre irányított a főoldal helyett. Ezt a Cypress kijelentkezés-tesztje mutatta ki, és javítva lett.
+- **Elveszett gépelés az autó adatlapján:** az oldalátmenet bevezetése után az `autok.cy.js` érdeklődés-tesztje elbukott. Az adatlap a rövid címről (`/autok/<id>`) átirányít a szép címre, és az átmenet ezt új oldalnak vette, így az egész oldal újraépült – a teszt (és egy felhasználó) épp gépelt szövege elveszett. Most az átmenet az azonosító alapján dönt, és ezt egy unit teszt is ellenőrzi.
 - **Üres pénztár közvetlen oldalbetöltéskor:** a kézikönyv képernyőképeinek készítésekor derült ki, hogy ha a pénztárt oldalfrissítéssel nyitják meg, a név, az e-mail és a mentett címek mezői üresek maradnak. A pénztár ugyanis előbb jelent meg, mint ahogy kiderült, ki van bejelentkezve. A pénztár most megvárja ezt, és a `webshop.cy.js` mentett címes tesztje közvetlen oldalbetöltés után ellenőrzi a kitöltött mezőket.
 - **Regisztráció:** a regisztrációs E2E teszt az e-mail-megerősítés bevezetése után elbukott, ezért a tesztet az új folyamathoz igazítottuk.
 
