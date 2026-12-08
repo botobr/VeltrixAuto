@@ -657,6 +657,7 @@ A Google Lighthouse a böngészőben méri az oldal teljesítményét, akadálym
 | Konzolhiba a javítás után (CSP) | a Vite a kis fontfájlokat `data:` URL-ként beágyazta, amit a szigorú CSP (`font-src 'self'`) tilt | a fontokat nem ágyazzuk be (a CSP-t nem lazítottuk) |
 | Lassú nyitókép mobilon | a böngésző az 1200 px-es képet töltötte le egy 390 px széles helyre | `srcSet` (474, 736, 1200 px) és `fetchPriority="high"` |
 | SEO: érvénytelen robots.txt (egy mérésnél) | a `vite preview` nem továbbította a robots.txt-t a backendnek, és a mérés közbeni terhelésnél időtúllépés lett | a preview is továbbítja (mint a fejlesztői szerver) |
+| Akadálymentesség 100 → 96 a mikroanimációk után | a görgetésre előtűnő szekciók 15%-os átlátszóságról indultak; a képernyőn kívüli szöveg így alig látszott (kontraszt 1,3–1,5) | az előtűnés csak mozgat, nem halványít; újra 100 pont minden oldalon |
 
 ### 13.2 Mérés a javítások után
 
