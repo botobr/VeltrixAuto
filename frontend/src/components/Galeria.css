@@ -23,6 +23,16 @@
     letter-spacing: 0.4em;
 }
 
+.galeria-kep-hatter {
+    background-position: center;
+    background-size: cover;
+    filter: blur(18px) brightness(0.55);
+    inset: -20px;
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+}
+
 .galeria-kep-forras {
     color: var(--halvanyabb);
     font-size: 0.76rem;
@@ -30,17 +40,20 @@
 }
 
 .galeria-nagyit {
-    background: white;
+    background: transparent;
     border: 0;
     cursor: zoom-in;
     height: 100%;
     padding: 0;
+    position: relative;
     width: 100%;
+    z-index: 0;
 }
 
 .galeria-nagyit img {
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center center;
     width: 100%;
 }
 
@@ -111,7 +124,7 @@
 
 .galeria-belyegek button {
     aspect-ratio: 4 / 3;
-    background: none;
+    background: #0d0d12;
     border: 2px solid transparent;
     border-radius: 12px;
     cursor: pointer;
@@ -133,6 +146,7 @@
 .galeria-belyegek img {
     height: 100%;
     object-fit: cover;
+    object-position: center center;
     width: 100%;
 }
 

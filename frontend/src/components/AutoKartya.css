@@ -59,15 +59,21 @@
     position: absolute;
 }
 
-.auto-kep {
-    height: 100%;
-    object-fit: cover;
-    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
-    width: 100%;
+.auto-kep-hatter {
+    background-position: center;
+    background-size: cover;
+    filter: blur(16px) brightness(0.55);
+    inset: -18px;
+    position: absolute;
 }
 
-.auto-kartya:hover .auto-kep {
-    transform: scale(1.07);
+.auto-kep {
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    position: relative;
+    width: 100%;
+    z-index: 1;
 }
 
 .auto-kep-hiany {

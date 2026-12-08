@@ -113,6 +113,7 @@ const Galeria = ({ kepek, nev, cimkek = null }) => {
     return (
         <div className="galeria">
             <div className="galeria-fo" {...erintesKezelok}>
+                <div className="galeria-kep-hatter" style={{ backgroundImage: `url("${kepMeret(kep.url, 1400)}")` }} aria-hidden="true" />
                 <button className="galeria-nagyit" type="button" onClick={() => setNagyitva(true)} aria-label="Kép nagyítása">
                     <img src={kepMeret(kep.url, 1400)} alt={nev + ' – ' + (KEP_TIPUSOK[kep.tipus] || 'kép') + ' ' + (index + 1)} />
                 </button>

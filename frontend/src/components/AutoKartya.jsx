@@ -45,13 +45,16 @@ const AutoKartya = ({ auto, kesleltetes = 0, muveletek = true, link = true, labl
         <article className={osztaly} style={{ animationDelay: kesleltetesMs + 'ms' }}>
             <div className="auto-kep-tarto">
                 {kep ? (
-                    <img
-                        className="auto-kep"
-                        src={kepMeret(kep, 720)}
-                        alt={autoNev(auto)}
-                        loading="lazy"
-                        decoding="async"
-                    />
+                    <>
+                        <div className="auto-kep-hatter" style={{ backgroundImage: `url("${kepMeret(kep, 720)}")` }} aria-hidden="true" />
+                        <img
+                            className="auto-kep"
+                            src={kepMeret(kep, 720)}
+                            alt={autoNev(auto)}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </>
                 ) : (
                     <div className="auto-kep-hiany" role="img" aria-label="Nincs kép az autóról">VELTRIX</div>
                 )}
